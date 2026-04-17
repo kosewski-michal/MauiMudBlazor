@@ -1,0 +1,41 @@
+::deep .date-picker-center {
+    max-width: 200px;
+}
+
+::deep .sticky-header {
+    position: sticky;
+    top: 0;
+    background-color: var(--mud-palette-surface);
+    z-index: 100;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+::deep .three-day-container {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+}
+
+
+/* Ensure horizontal scrolling on smaller screens */
+@media (max-width: 1200px) {
+    ::deep .three-day-container .day-column {
+        min-width: 280px;
+    }
+}
+
+@media (max-width: 900px) {
+    ::deep .three-day-container .day-column {
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 600px) {
+    ::deep .three-day-container .day-column {
+        min-width: 200px;
+    }
+}
+

@@ -1,0 +1,81 @@
+@using Color = MudBlazor.Color
+
+<MudPaper Elevation="0"
+          Class="todo-row pa-3 dev-wm-host"
+          data-testid="todo-row"
+          data-task-name="@Item.TaskName"
+          Style="@GetRowStyle()">
+    <DevWatermark Name="TodoRow" />
+
+    <MudStack Row="true"
+              AlignItems="AlignItems.Center"
+              Justify="Justify.SpaceBetween">
+
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+
+            <MudCheckBox T="bool"
+                         @key="Item.Id"
+                         Value="Item.IsDone"
+                         ValueChanged="HandleStatusChanged"
+                         Color="Color.Success"
+                         Size="Size.Small"/>
+
+            <MudText Class="@TaskClass"
+                     Typo="Typo.body1">
+                @Item.TaskName
+            </MudText>
+
+        </MudStack>
+
+        <MudStack Row="true"
+                  AlignItems="AlignItems.Center"
+                  Spacing="1"
+                  Class="todo-actions">
+
+            <MudChip T="string"
+                     Size="Size.Small"
+                     Color="@GetPriorityColor()"
+                     Variant="Variant.Filled">
+                @GetPriorityLabel()
+            </MudChip>
+
+            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                           Size="Size.Small"
+                           data-testid="todo-edit"
+                           OnClick="HandleEdit"/>
+
+            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                           Color="Color.Error"
+                           Size="Size.Small"
+                           data-testid="todo-delete"
+                           OnClick="HandleDelete"/>
+
+        </MudStack>
+
+    </MudStack>
+
+    <MudStack Row="true"
+              Justify="Justify.SpaceBetween"
+              AlignItems="AlignItems.Center"
+              Class="mt-2">
+
+        <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
+            @foreach (var tag in Item.Tags)
+            {
+                <MudChip T="string"
+                         @key="tag"
+                         Size="Size.Small"
+                         Variant="Variant.Filled"
+                         Style="@TagColors.GetChipStyle(tag)"
+                         Icon="@TagColors.GetIcon(tag)">
+                    @tag
+                </MudChip>
+            }
+        </MudStack>
+
+        <MudText Class="todo-date">
+            @GetDeadlineDisplay()
+        </MudText>
+
+    </MudStack>
+</MudPaper>

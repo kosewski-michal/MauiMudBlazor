@@ -1,0 +1,27 @@
+<MudStack Spacing="1" Class="mt-1 dev-wm-host">
+    <DevWatermark Name="AccomplishmentGroup" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+        <MudIcon Icon="@Icon" Size="Size.Small" Color="@Color" />
+        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Title</MudText>
+    </MudStack>
+    <MudList T="string" Dense="true">
+        @foreach (var item in Items)
+        {
+            <MudListItem>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Style="width: 100%;">
+                    <MudText Typo="Typo.caption" Class="dashboard-time-col" Color="Color.Secondary">
+                        @item.TimeLabel
+                    </MudText>
+                    <MudText Typo="Typo.body2" Style="flex: 1;">@item.Title</MudText>
+                </MudStack>
+            </MudListItem>
+        }
+    </MudList>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Icon { get; set; } = string.Empty;
+    [Parameter] public Color Color { get; set; } = Color.Default;
+    [Parameter, EditorRequired] public IReadOnlyList<DashboardAccomplishmentItem> Items { get; set; } = null!;
+}

@@ -1,0 +1,110 @@
+@page "/"
+@using MauiMudBlazor.Features.Calendar.Models.Presentation
+@using MauiMudBlazor.Features.Calendar.Services.Interfaces
+@using MauiMudBlazor.Features.Calendar.Services.Implementations
+@using MauiMudBlazor.Shared.Common
+
+<MudStack Spacing="0" Style="height: 100vh;" Class="@($"{_slideAnimationClass} dev-wm-host")">
+    <DevWatermark Name="CalendarPage" />
+    
+    @* Header section with filters and navigation *@
+    <MudStack Spacing="2" Style="flex: 0; padding: 0px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="app-page-header px-2">
+            <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.Calendar</MudText>
+            <MudTooltip Text="@AppLabels.CalendarToggleHeaderControls">
+                <MudIconButton Icon="@(_isHeaderControlsCollapsed ? Icons.Material.Filled.ExpandMore : Icons.Material.Filled.ExpandLess)"
+                               Size="Size.Small"
+                               Color="Color.Primary"
+                               data-testid="calendar-toggle-header-controls"
+                               aria-label="@AppLabels.CalendarToggleHeaderControls"
+                               OnClick="ToggleHeaderControls" />
+            </MudTooltip>
+        </MudStack>
+
+        <MudCollapse Expanded="@(!_isHeaderControlsCollapsed)">
+            <MudStack Spacing="2">
+                <CalendarFilter ShowEvents="ShowEvents"
+                                ShowNotes="ShowNotes"
+                                ShowTodos="ShowTodos"
+                                OnFilterChanged="HandleFilterChanged" />
+
+                <CalendarViewSelector IsWeeklyView="IsWeeklyView"
+                                      IsMonthVerticalView="IsMonthVerticalView"
+                                      SetViewMode="args => SetViewMode(args.isWeekly, args.isMonthVertical)"
+                                      AddEvent="() => OpenEventDialogAsync()" />
+            </MudStack>
+        </MudCollapse>
+
+        <CalendarTimeSelector IsWeeklyView="IsWeeklyView"
+                              MonthAnchor="MonthAnchor"
+                              WeekAnchor="WeekAnchor"
+                              MonthTitle="@GetMonthTitle()"
+                              WeekTitle="@GetWeekTitle()"
+                              PreviousMonth="PreviousMonthAsync"
+                              NextMonth="NextMonthAsync"
+                              PreviousWeek="PreviousWeekAsync"
+                              NextWeek="NextWeekAsync"
+                              MonthPickerChanged="OnMonthPickerChangedAsync" />
+
+      
+
+    </MudStack>
+
+
+
+    @* Main content area with calendar and day details *@
+    <MudStack Spacing="0" Style="flex: 1;">
+        
+        @if (IsWeeklyView)
+        {
+            <div Style="flex: 1;">
+                <WeekView WeekDays="CalendarCalculationService.GetWeekDays(WeekAnchor)"
+                          CalendarData="FilteredCalendarData"
+                          Callbacks="@GetWeekViewCallbacks()"
+                          OnItemsChanged="ReloadAsync"
+                          OnWeekChanged="OnWeekChanged" />
+            </div>
+        }
+        else if (IsMonthVerticalView)
+        {
+            <div Style="flex: 1;">
+                <MonthVerticalView MonthDays="CalendarCalculationService.GetMonthDays(MonthAnchor)"
+                                   MonthAnchor="MonthAnchor"
+                                   CalendarData="FilteredCalendarData"
+                                   Callbacks="@GetWeekViewCallbacks()"
+                                   OnItemsChanged="ReloadAsync"
+                                   OnMonthChanged="OnMonthChanged" />
+            </div>
+        }
+        else
+        {
+            @* Both sections size to content so they sit flush with no gap *@
+            <div Style="flex: 0 0 auto;">
+                <MonthGridView CalendarCells="CalendarCalculationService.GetCalendarCells(MonthAnchor)"
+                               WeekdayAbbreviations="CalendarCalculationService.GetWeekdayAbbreviations()"
+                               MonthAnchor="MonthAnchor"
+                               CalendarData="FilteredCalendarData"
+                               SelectedDay="SelectedDay"
+                               OnDaySelected="OnDaySelected"
+                               OnMonthChanged="OnMonthChanged"
+                               Callbacks="@GetGridViewCallbacks()" />
+            </div>
+
+            @if (SelectedDay.HasValue)
+            {
+                <div Style="flex: 0 0 auto;">
+                    <DayDetailsView Model="@GetDayDetailsModel()"
+                                    Callbacks="@GetDayDetailsCallbacks()" />
+                </div>
+            }
+        }
+    </MudStack>
+
+    @if (!IsWeeklyView && !IsMonthVerticalView)
+    {
+       @*  <MudDivider />
+        <div Style="flex: 0; padding: 8px;">
+            <CalendarFooter />
+        </div> *@
+    }
+</MudStack>

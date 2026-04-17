@@ -1,0 +1,146 @@
+.calendar-day-cell {
+    min-height: 80px;
+    aspect-ratio: 1 / 1.2; /* Zamiast sztywnego 1, dajemy lekką wysokość na ikony */
+    display: flex;
+    flex-direction: column;
+    padding: 1px !important;
+    overflow: hidden;
+    transition: background-color 0.2s;
+    position: relative;
+}
+
+/* --- ZAWARTOŚĆ KOMÓRKI --- */
+.cell-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.cell-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1px;
+}
+
+.calendar-day-number {
+    font-weight: 500;
+}
+
+.calendar-day-number-today {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: var(--mud-palette-secondary);
+    color: var(--mud-palette-white);
+}
+
+/* --- KROPKI ZAMIAST CHIPSÓW --- */
+.calendar-cell-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-content: flex-start;
+    align-content: flex-start;
+    flex: 1;
+    padding-top: 1px;
+}
+
+.calendar-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendar-dot-icon {
+    font-size: 10px !important;
+    color: white !important;
+    height: 10px !important;
+    width: 10px !important;
+}
+
+/* --- PRZYCISK DODAWANIA (MAŁY) --- */
+.cell-add-icon {
+    padding: 0 !important;
+    width: 18px !important;
+    height: 18px !important;
+}
+
+    .cell-add-icon svg {
+        font-size: 1rem !important;
+    }
+
+/* --- STANY SPECJALNE --- */
+.selected-day {
+    border: 2px solid var(--mud-palette-primary) !important;
+    background-color: var(--mud-palette-primary-hover) !important;
+}
+
+.calendar-day-other-month {
+    background-color: rgba(0,0,0,0.03);
+    opacity: 0.4;
+}
+
+.calendar-today {
+    border: 2px solid var(--mud-palette-secondary) !important;
+    background-color: color-mix(in srgb, var(--mud-palette-secondary) 12%, transparent) !important;
+}
+
+/* --- RESPONSYWNOŚĆ (MOBILE) --- */
+@media (max-width: 600px) {
+    .calendar-day-cell {
+        min-height: 65px; /* Kompaktowy widok na telefon */
+    }
+
+    .calendar-day-number, .weekday-text {
+        font-size: 0.7rem !important;
+    }
+
+    .calendar-weekday-label {
+        min-height: 24px;
+    }
+
+}
+
+/* --- WIDOK TYGODNIOWY I PIONOWY --- */
+.calendar-week-day-cell {
+    min-height: 150px;
+    border-radius: 8px;
+    padding: 8px;
+    transition: all 0.2s ease-in-out;
+}
+
+.calendar-week-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    max-height: 120px;
+}
+
+/* Animacja dla detali dnia */
+.calendar-day-details {
+    margin-top: 16px;
+    border-radius: 8px;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

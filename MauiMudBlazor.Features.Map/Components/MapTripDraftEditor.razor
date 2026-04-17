@@ -1,0 +1,83 @@
+@namespace MauiMudBlazor.Features.Map.Components
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Shared.Common
+
+<MudText Typo="Typo.subtitle1" Class="dev-wm-host">
+    <DevWatermark Name="MapTripDraftEditor" />@AppLabels.MapTripEditing</MudText>
+<MudTextField @bind-Value="Draft.Name" Label="@AppLabels.MapFieldName" />
+<MudText Typo="Typo.subtitle2">@AppLabels.MapTripStops</MudText>
+<MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.MapTripEditHint</MudText>
+
+@for (var i = 0; i < Draft.Details.StopPlaceIds.Count; i++)
+{
+    var index = i;
+    var stopId = Draft.Details.StopPlaceIds[index];
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Style="min-width: 1.5rem;">@(index + 1).</MudText>
+        <MudText Typo="Typo.body2" Class="flex-grow-1">@ResolveStopName(stopId)</MudText>
+        <MudTooltip Text="@AppLabels.MapTripMoveUp">
+            <MudIconButton Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small"
+                           Disabled="@(index == 0)"
+                           OnClick="@(() => OnMoveStop.InvokeAsync((index, -1)))" />
+        </MudTooltip>
+        <MudTooltip Text="@AppLabels.MapTripMoveDown">
+            <MudIconButton Icon="@Icons.Material.Outlined.ArrowDownward" Size="Size.Small"
+                           Disabled="@(index >= Draft.Details.StopPlaceIds.Count - 1)"
+                           OnClick="@(() => OnMoveStop.InvokeAsync((index, 1)))" />
+        </MudTooltip>
+        <MudTooltip Text="@AppLabels.MapTripRemoveStop">
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small"
+                           Disabled="@(Draft.Details.StopPlaceIds.Count <= 1)"
+                           OnClick="@(() => OnRemoveStop.InvokeAsync(index))" />
+        </MudTooltip>
+    </MudStack>
+}
+
+@if (AvailablePlaces.Count > 0)
+{
+    <MudSelect T="Guid?" Value="AddStopPlaceId" ValueChanged="OnAddStopSelected"
+               Label="@AppLabels.MapTripAddStop" Clearable="true" Dense="true">
+        @foreach (var place in AvailablePlaces)
+        {
+            <MudSelectItem T="Guid?" Value="@place.Id">@place.Name</MudSelectItem>
+        }
+    </MudSelect>
+}
+
+@if (RouteLoading)
+{
+    <MudText Typo="Typo.caption">@AppLabels.MapTripRouteLoading</MudText>
+}
+else if (RouteMessage is not null)
+{
+    <MudText Typo="Typo.caption">@RouteMessage</MudText>
+}
+
+<MudStack Row="true" Spacing="1">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OnSave">@AppLabels.MapSaveTrip</MudButton>
+    <MudButton Variant="Variant.Text" OnClick="OnCancel">@AppLabels.MapCancelTrip</MudButton>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public MapTripViewModel Draft { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<MapPlaceViewModel> AvailablePlaces { get; set; } = [];
+
+    [Parameter] public Guid? AddStopPlaceId { get; set; }
+
+    [Parameter] public bool RouteLoading { get; set; }
+
+    [Parameter] public string? RouteMessage { get; set; }
+
+    [Parameter] public Func<Guid, string> ResolveStopName { get; set; } = id => id.ToString("N")[..8];
+
+    [Parameter] public EventCallback<Guid?> OnAddStopSelected { get; set; }
+
+    [Parameter] public EventCallback<int> OnRemoveStop { get; set; }
+
+    [Parameter] public EventCallback<(int Index, int Delta)> OnMoveStop { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

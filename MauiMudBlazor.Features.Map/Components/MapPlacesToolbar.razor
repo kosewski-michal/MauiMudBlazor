@@ -1,0 +1,106 @@
+@namespace MauiMudBlazor.Features.Map.Components
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Shared.Common
+
+<div class="map-tab-toolbar dev-wm-host">
+    <DevWatermark Name="MapPlacesToolbar" />
+    <MudStack Spacing="2">
+        <MudTextField Value="Filter.SearchText"
+                      ValueChanged="OnSearchChanged"
+                      Placeholder="@AppLabels.MapSearchPlaceholder"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Outlined.Search"
+                      Immediate="true"
+                      DebounceInterval="300" />
+
+        <MudExpansionPanels Elevation="0" Gutters="false">
+            <MudExpansionPanel Expanded="false" Gutters="false" Dense="true">
+                <TitleContent>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="w-100">
+                        <MudText Typo="Typo.subtitle2">
+                            @AppLabels.MapFilterSection@(ActiveFilterCount > 0 ? $" ({ActiveFilterCount})" : "")
+                        </MudText>
+                    </MudStack>
+                </TitleContent>
+                <ChildContent>
+                    <MudStack Spacing="2" Class="pt-1">
+                        @if (Countries.Count > 1)
+                        {
+                            <MudSelect T="string" Value="Filter.Country" ValueChanged="OnCountryChanged"
+                                       Label="@AppLabels.MapFilterCountry" Clearable="true">
+                                @foreach (var country in Countries)
+                                {
+                                    <MudSelectItem T="string" Value="@country">@country</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+
+                        @if (Regions.Count > 1)
+                        {
+                            <MudSelect T="string" Value="Filter.Region" ValueChanged="OnRegionChanged"
+                                       Label="@AppLabels.MapFilterRegion" Clearable="true">
+                                @foreach (var region in Regions)
+                                {
+                                    <MudSelectItem T="string" Value="@region">@region</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+
+                        <MapPlaceFilterTags SelectedTags="FilterTagIds"
+                                            SelectedTagsChanged="OnFilterTagsChanged" />
+                    </MudStack>
+                </ChildContent>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+
+        <MudText Typo="Typo.body2">@string.Format(AppLabels.MapStatsPlaces, PlacesCount)</MudText>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   Size="Size.Medium"
+                   Style="text-transform: none;"
+                   FullWidth="true"
+                   aria-label="@AppLabels.MapAddPlace"
+                   OnClick="OnAddPlace"
+                   data-testid="map-add-place">
+            @AppLabels.MapAddPlace
+        </MudButton>
+
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.MapPickPointHint</MudText>
+        @if (PickedLat is not null && PickedLon is not null)
+        {
+            <MudText Typo="Typo.caption" Color="Color.Primary">
+                @string.Format(AppLabels.MapPickPointSelected, PickedLat.Value, PickedLon.Value)
+            </MudText>
+        }
+    </MudStack>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MapPlaceFilter Filter { get; set; } = null!;
+
+    [Parameter] public List<string> FilterTagIds { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<string> Countries { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<string> Regions { get; set; } = [];
+
+    [Parameter] public int PlacesCount { get; set; }
+
+    [Parameter] public int ActiveFilterCount { get; set; }
+
+    [Parameter] public double? PickedLat { get; set; }
+
+    [Parameter] public double? PickedLon { get; set; }
+
+    [Parameter] public EventCallback<string?> OnSearchChanged { get; set; }
+
+    [Parameter] public EventCallback<string?> OnCountryChanged { get; set; }
+
+    [Parameter] public EventCallback<string?> OnRegionChanged { get; set; }
+
+    [Parameter] public EventCallback<List<string>> OnFilterTagsChanged { get; set; }
+
+    [Parameter] public EventCallback OnAddPlace { get; set; }
+}

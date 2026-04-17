@@ -1,0 +1,29 @@
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.calendar-weekday-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+}
+
+.calendar-month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .calendar-month-grid {
+        gap: 3px;
+    }
+
+    .calendar-weekday-label {
+        min-height: 24px;
+    }
+}

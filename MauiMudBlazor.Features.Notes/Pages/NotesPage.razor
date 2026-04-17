@@ -1,0 +1,109 @@
+@page "/notes"
+@using MauiMudBlazor.Features.Notes.Components
+@using MauiMudBlazor.Shared.Common
+
+@* --- Collapse toggle button --- *@
+<div class="d-flex justify-center align-center mb-2 dev-wm-host">
+    <DevWatermark Name="NotesPage" />
+    <MudIconButton Icon="@(_isTopSectionCollapsed ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
+                   Size="Size.Medium"
+                   Color="Color.Primary"
+                   data-testid="notes-top-section-toggle"
+                   aria-expanded="@((!_isTopSectionCollapsed).ToString().ToLowerInvariant())"
+                   OnClick="ToggleTopSection"/>
+</div>
+
+@* --- Collapsible top section --- *@
+<MudCollapse Expanded="@(!_isTopSectionCollapsed)">
+    <MudStack Spacing="2">
+        @* --- Header and actions --- *@
+        <MudStack Row="true"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.SpaceBetween"
+                  Spacing="2"
+                  Class="app-page-header">
+            <MudText Typo="Typo.h5" Class="app-page-title">
+                @AppLabels.NotesTitle (@_totalCount)
+            </MudText>
+
+            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="app-page-header-actions">
+                <MudTooltip Text="@AppLabels.NotesNewNote">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Add"
+                               Class="app-page-add"
+                               data-testid="notes-add-note"
+                               aria-label="@AppLabels.NotesNewNote"
+                               OnClick="@(() => OpenNoteDialog(null))">
+                        <span class="app-page-add-label">@AppLabels.NotesNewNote</span>
+                    </MudButton>
+                </MudTooltip>
+
+                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                    <ActivatorContent>
+                        <MudTooltip Text="@AppLabels.NotesSettingsTooltip">
+                            <MudIconButton Icon="@Icons.Material.Filled.MoreVert"
+                                           Size="Size.Medium"
+                                           data-testid="notes-settings-menu"
+                                           aria-label="@AppLabels.NotesSettingsAria"/>
+                        </MudTooltip>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <MudMenuItem Href="/notes/deleted"
+                                     data-testid="notes-deleted-menu-item">
+                            <MudIcon Icon="@Icons.Material.Filled.DeleteOutline" Size="Size.Small" Class="mr-2"/>
+                            @AppLabels.DeletedNotesTitle
+                        </MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+            </MudStack>
+        </MudStack>
+
+        @* --- Filters --- *@
+        <NotesFilter FilterTags="_filterTags"
+                     SearchText="@_searchText"
+                     SearchStringChanged="HandleSearchTextChanged"
+                     OnFilterTagsChanged="HandleFilterTagsChanged"
+                     OnClearFilter="HandleClearFilter"/>
+
+        <MudStack Row="true" Spacing="1">
+            <MudDatePicker Label="@AppLabels.DateFrom"
+                           Variant="Variant.Outlined"
+                           @bind-date="@_createdDateFrom"
+                           @bind-date:after="HandleDateFilterChanged"
+                           PickerVariant="PickerVariant.Dialog"/>
+
+            <MudDatePicker Label="@AppLabels.DateTo"
+                           Variant="Variant.Outlined"
+                           @bind-date="_createdDateTo"
+                           @bind-date:after="HandleDateFilterChanged"
+                           PickerVariant="PickerVariant.Dialog"/>
+        </MudStack>
+    </MudStack>
+</MudCollapse>
+
+@* --- Notes list --- *@
+<!-- Scroll container for virtualization -->
+<div @ontouchstart="OnTouchStart" @ontouchend="OnTouchEnd" data-scroll-container="true" class="hide-scrollbar" style="height: calc(100vh - @(_isTopSectionCollapsed ? 80 : 320)px); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;">
+    <style>
+            .hide-scrollbar::-webkit-scrollbar {
+                display: none;
+            }
+        </style>
+    <Virtualize @ref="_virtualizeRef"
+                ItemsProvider="LoadVirtualizedNotes"
+                Context="note"
+                ItemSize="136"
+                OverscanCount="5">
+        <ChildContent>
+            <div class="mb-3">
+                <NoteCard Note="@note"
+                          IsExpanded="IsNoteExpanded(note.Id)"
+                          OnToggleExpanded="@(() => ToggleNoteExpanded(note.Id))"
+                          OnEdit="@(() => OpenNoteDialog(note))"
+                          OnDelete="@(() => ConfirmDeleteNoteAsync(note))"
+                          OnTogglePinned="@(() => ToggleNotePinnedAsync(note))"/>
+            </div>
+        </ChildContent>
+    </Virtualize>
+</div>

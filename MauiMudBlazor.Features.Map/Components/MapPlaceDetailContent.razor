@@ -1,0 +1,214 @@
+@using MauiMudBlazor.Features.Map.Helpers
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components.Tags
+
+<MudStack Spacing="2" Class="dev-wm-host">
+    <DevWatermark Name="MapPlaceDetailContent" />
+    @if (ShowTitle)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+            @if (Place.Details.IsStarred)
+            {
+                <MudIcon Icon="@Icons.Material.Filled.Star" Color="Color.Warning" Size="Size.Small" />
+            }
+            @if (Place.IsBase)
+            {
+                <MudIcon Icon="@Icons.Material.Filled.Home" Color="Color.Info" Size="Size.Small" />
+            }
+            <MudText Typo="Typo.h6" Class="flex-grow-1">@Place.Name</MudText>
+            @if (OnClose.HasDelegate)
+            {
+                <MudTooltip Text="@AppLabels.MapClosePlaceDetails">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Close"
+                                   Size="Size.Small"
+                                   OnClick="OnClose"
+                                   aria-label="@AppLabels.MapClosePlaceDetails"
+                                   data-testid="map-close-place-details" />
+                </MudTooltip>
+            }
+        </MudStack>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Place.Details.Description))
+    {
+        <MudText Typo="Typo.body2" Style="@(Compact ? null : "white-space: pre-wrap;")">@Place.Details.Description</MudText>
+    }
+    else if (ShowEmptyDescription)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.MapNoDescription</MudText>
+    }
+
+    <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
+        @if (!string.IsNullOrWhiteSpace(Place.PlaceType))
+        {
+            <TagChips Tags="@(new List<string> { Place.PlaceType })" Size="Size.Small" />
+        }
+        @if (Place.Rating is not null)
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Primary">★ @Place.Rating</MudChip>
+        }
+        @if (Place.Details.DriveKm is not null)
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Default">~@Place.Details.DriveKm km</MudChip>
+        }
+        @foreach (var tag in Place.Tags)
+        {
+            var color = MapPlaceTagHelper.GetDisplayColor(tag);
+            <MudChip T="string"
+                     Size="Size.Small"
+                     Color="@(color ?? Color.Default)"
+                     Variant="@(color is not null ? Variant.Filled : Variant.Text)">
+                @MapPlaceTagHelper.GetDisplayLabel(tag)
+            </MudChip>
+        }
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(Place.Details.CrowdingDescription))
+    {
+        @if (ShowSectionHeaders)
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapFieldCrowding</MudText>
+        }
+        <MudText Typo="Typo.body2">@Place.Details.CrowdingDescription</MudText>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Place.Details.ParkingDescription))
+    {
+        @if (ShowSectionHeaders)
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapFieldParking</MudText>
+        }
+        <MudText Typo="Typo.body2">@Place.Details.ParkingDescription</MudText>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Place.Details.MapsUrl))
+    {
+        <MudLink Href="@Place.Details.MapsUrl" Target="_blank">@AppLabels.MapOpenInMaps</MudLink>
+    }
+
+    @if (Place.Details.Bus?.Available == true || Place.Details.Bus?.Transfers > 0 || !string.IsNullOrWhiteSpace(Place.Details.Bus?.Description))
+    {
+        <MudText Typo="Typo.subtitle2">@AppLabels.MapSectionBus</MudText>
+        <MudText Typo="Typo.body2">
+            @if (Place.Details.Bus?.TimeMinutes is not null)
+            {
+                <span>~@Place.Details.Bus.TimeMinutes min</span>
+            }
+            @if (Place.Details.Bus?.Transfers > 0)
+            {
+                <span>@string.Format(AppLabels.MapBusTransfersShort, Place.Details.Bus.Transfers)</span>
+            }
+        </MudText>
+        @if (!string.IsNullOrWhiteSpace(Place.Details.Bus?.Description))
+        {
+            <MudText Typo="Typo.caption" Style="@(Compact ? null : "white-space: pre-wrap;")">@Place.Details.Bus.Description</MudText>
+        }
+    }
+
+    @if (Place.Details.Hike?.Possible == true || Place.Details.Hike?.BusAndHike == true || !string.IsNullOrWhiteSpace(Place.Details.Hike?.Description))
+    {
+        <MudText Typo="Typo.subtitle2">@AppLabels.MapSectionHike</MudText>
+        @if (!string.IsNullOrWhiteSpace(Place.Details.Hike?.TimeDescription))
+        {
+            <MudText Typo="Typo.body2">@Place.Details.Hike.TimeDescription</MudText>
+        }
+        @if (!string.IsNullOrWhiteSpace(Place.Details.Hike?.Difficulty))
+        {
+            <MudText Typo="Typo.caption">@Place.Details.Hike.Difficulty</MudText>
+        }
+        @if (!string.IsNullOrWhiteSpace(Place.Details.Hike?.Description))
+        {
+            <MudText Typo="Typo.caption" Style="@(Compact ? null : "white-space: pre-wrap;")">@Place.Details.Hike.Description</MudText>
+        }
+    }
+
+    @if (!ShowNoteEditor && !string.IsNullOrWhiteSpace(Place.Details.UserNote))
+    {
+        <MudText Typo="Typo.subtitle2">@AppLabels.MapFieldNote</MudText>
+        <MudText Typo="Typo.body2" Style="white-space: pre-wrap;">@Place.Details.UserNote</MudText>
+    }
+
+    @if (GetDisplayPhotoUrls().Any())
+    {
+        @if (ShowSectionHeaders)
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapFieldPhotos</MudText>
+        }
+        <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap" Class="mt-2">
+            @foreach (var url in GetDisplayPhotoUrls().Take(PhotoLimit))
+            {
+                <MudImage Src="@url" Alt="@Place.Name" Width="@PhotoSize" Height="@PhotoSize" ObjectFit="ObjectFit.Cover" Class="rounded" />
+            }
+        </MudStack>
+    }
+
+    @if (ShowCoordinates)
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">
+            @Place.Region · @Place.Country · @Place.Latitude.ToString("F5"), @Place.Longitude.ToString("F5")
+        </MudText>
+    }
+
+    @if (ShowNoteEditor)
+    {
+        <MudTextField @bind-Value="NoteText" Label="@AppLabels.MapFieldNote" Lines="2" />
+        <MudCheckBox @bind-Value="NoteStarred" Label="@AppLabels.MapFilterStarred" />
+        <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OnSaveNote">@AppLabels.MapSaveNote</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OnEdit">@AppLabels.MapEditPlace</MudButton>
+            @if (!Place.IsBase)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OnSetAsBase">@AppLabels.MapSetAsBase</MudButton>
+            }
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" OnClick="OnDelete">@AppLabels.MapDeletePlace</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="OnAddToTrip">@AppLabels.MapAddToTrip</MudButton>
+        </MudStack>
+    }
+</MudStack>
+
+@code {
+    [Parameter][EditorRequired] public MapPlaceViewModel Place { get; set; } = null!;
+
+    [Parameter] public bool ShowTitle { get; set; } = true;
+
+    [Parameter] public bool ShowSectionHeaders { get; set; }
+
+    [Parameter] public bool ShowEmptyDescription { get; set; }
+
+    [Parameter] public bool ShowCoordinates { get; set; }
+
+    [Parameter] public bool ShowNoteEditor { get; set; }
+
+    [Parameter] public bool Compact { get; set; }
+
+    [Parameter] public int PhotoSize { get; set; } = 72;
+
+    [Parameter] public int PhotoLimit { get; set; } = 4;
+
+    [Parameter] public string NoteText { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback<string> NoteTextChanged { get; set; }
+
+    [Parameter] public bool NoteStarred { get; set; }
+
+    [Parameter] public EventCallback<bool> NoteStarredChanged { get; set; }
+
+    [Parameter] public EventCallback OnSaveNote { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public EventCallback OnSetAsBase { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    [Parameter] public EventCallback OnAddToTrip { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private IEnumerable<string> GetDisplayPhotoUrls() =>
+        Place.Details.PhotoUrls
+            .Select(MapPhotoUrlHelper.ForDisplay)
+            .Where(u => u is not null)
+            .Select(u => u!);
+}

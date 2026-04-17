@@ -1,0 +1,83 @@
+@page "/daily-plan"
+@using MauiMudBlazor.Shared.Common
+
+<div class="daily-plan-container dev-wm-host">
+    <DevWatermark Name="DailyPlanPage" />
+    @* Month navigation header *@
+    <MudStack Row="true" Spacing="1" Justify="Justify.Center">
+            <MudIconButton Icon="@(_viewModel.IsMiniCalendarCollapsed ? Icons.Material.Filled.ExpandMore : Icons.Material.Filled.ExpandLess)"
+                           OnClick="ToggleMiniCalendar"
+                           Color="Color.Primary"
+                           Size="Size.Large"
+                           title="@AppLabels.DailyPlanToggleMiniCalendar"/>
+            <MudIconButton Icon="@(_viewModel.IsThreeDayView ? Icons.Material.Filled.ViewDay : Icons.Material.Filled.ViewColumn)"
+                           OnClick="ToggleThreeDayView"
+                           Color="Color.Primary"
+                           title="@AppLabels.DailyPlanToggleThreeDay"/>
+            <MudIconButton Icon="@(_viewModel.IsCompactView ? Icons.Material.Filled.ViewAgenda : Icons.Material.Filled.ViewList)"
+                           OnClick="ToggleCompactView"
+                           Color="Color.Primary"
+                           data-testid="daily-plan-toggle-compact"
+                           title="@AppLabels.DailyPlanToggleCompact"
+                           aria-label="@AppLabels.DailyPlanToggleCompact"
+                           aria-pressed="@(_viewModel.IsCompactView ? "true" : "false")"/>
+        </MudStack>
+
+
+
+    @* Mini kalendarz na górze *@
+    <MudCollapse Expanded="@(!_viewModel.IsMiniCalendarCollapsed)">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
+        <MonthSelector MonthAnchor="_viewModel.MonthAnchor"
+                       PreviousMonth="PreviousMonthAsync"
+                       NextMonth="NextMonthAsync"
+                       MonthPickerChanged="OnMonthPickerChangedAsync" />
+
+    </MudStack>
+        <MiniMonthCalendar CalendarCells="_viewModel.CalendarCells"
+                           WeekdayAbbreviations="_viewModel.WeekdayAbbreviations"
+                           MonthAnchor="_viewModel.MonthAnchor"
+                           CalendarData="_viewModel.CalendarData"
+                           SelectedDate="@(_viewModel.GetCurrentDisplayDate())"
+                           OnDaySelected="OnMiniCalendarDaySelected" />
+    </MudCollapse>
+
+    @* Day(s) display - single or three-day view *@
+    @if (_viewModel.IsThreeDayView)
+    {
+        <div @ontouchstart="OnTouchStart" @ontouchend="OnTouchEnd">
+            <ThreeDayTimeGrid CenterDate="@_viewModel.CenterDate"
+                             CalendarData="@_viewModel.CalendarData"
+                             IsCompactView="@_viewModel.IsCompactView"
+                             GridStartHour="@_viewModel.GridStartHour"
+                             GridEndHour="@_viewModel.GridEndHour"
+                             SlideAnimationClass="@_viewModel.SlideAnimationClass"
+                             OnAddEvent="@(async (tuple) => await OpenEventDialogAsync(tuple.Item1, targetDate: tuple.Item2))"
+                             OnEditEvent="@(async (evt) => await OpenEventDialogAsync(eventToEdit: evt))"
+                             OnDeleteEvent="@(async (evt) => await ConfirmDeleteEventAsync(evt))" />
+        </div>
+    }
+    else
+    {
+        <div @ontouchstart="OnTouchStart" @ontouchend="OnTouchEnd">
+            <SingleDayView Date="@_viewModel.SelectedDate"
+                          Events="@GetEventsForDate(_viewModel.SelectedDate)"
+                          IsCompactView="@_viewModel.IsCompactView"
+                          IsCenterDay="true"
+                          GridStartHour="@_viewModel.GridStartHour"
+                          GridEndHour="@_viewModel.GridEndHour"
+                          WeekendBackgroundColor="@WeekendBackgroundColor"
+                          SlideAnimationClass="@_viewModel.SlideAnimationClass"
+                          OnAddEvent="@(async (time) => await OpenEventDialogAsync(time, targetDate: _viewModel.SelectedDate))"
+                          OnEditEvent="@(async (evt) => await OpenEventDialogAsync(eventToEdit: evt))"
+                          OnDeleteEvent="@(async (evt) => await ConfirmDeleteEventAsync(evt))" />
+        </div>
+    }
+
+    <MudDivider Class="my-3" />
+    <MudStack AlignItems="AlignItems.Center" Class="mb-2">
+        <MudLink Href="/" Typo="Typo.body2" Class="py-2">
+            @AppLabels.Calendar
+        </MudLink>
+    </MudStack>
+</div>

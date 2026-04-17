@@ -1,0 +1,10 @@
+.micro-habit-renewal {
+    min-width: 1.5rem;
+    color: var(--mud-palette-info);
+}
+
+.micro-habit-renewal-n {
+    font-weight: 600;
+    line-height: 1;
+    margin-left: 0.1rem;
+}

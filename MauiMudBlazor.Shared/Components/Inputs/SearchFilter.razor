@@ -1,0 +1,13 @@
+<div class="dev-wm-host dev-wm-inline">
+    <DevWatermark Name="SearchFilter" />
+    <MudTextField @bind-Value="_localSearchString"
+              TextChanged="OnSearchTextChanged"
+              Adornment="Adornment.Start"
+              AdornmentIcon="@Icons.Material.Filled.Search"
+              Label="@Label"
+              Variant="Variant.Outlined"
+              Clearable="true"
+              Immediate="true"
+              Class="mb-3"
+              Style="max-width:300px;"/>
+</div>

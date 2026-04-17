@@ -1,0 +1,73 @@
+<div class="calendar-container @_fadeAnimationClass dev-wm-host">
+    <DevWatermark Name="MonthGridView" />
+    @* SECTION 1: Weekday headers (Mon, Tue, Wed, etc.)
+        Displays abbreviated day names at the top of the calendar grid.
+    *@
+    <div class="calendar-weekdays mb-1">
+        @foreach (var label in WeekdayAbbreviations)
+        {
+            <div class="calendar-weekday-label">
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="weekday-text">
+                    @label
+                </MudText>
+            </div>
+        }
+    </div>
+
+    @* SECTION 2: Calendar grid
+        Generates tiles for individual days in the month (including days from previous/next month to fill the grid).
+    *@
+    <MudSwipeArea OnSwipeEnd="HandleCalendarSwipeEnd" Style="width: 100%; height: auto; touch-action: pan-y;" swipe-sensitivity="0.5" swipe-threshold="50">
+        <div class="calendar-month-grid">
+        @foreach (var cell in CalendarCells)
+        {
+            var cellData = GetCellData(cell);
+
+            <MudPaper @onclick="@(() => SelectDay(cell))"
+                      data-testid="calendar-day-cell"
+                      data-date="@cell.ToString("yyyy-MM-dd")"
+                      Elevation="@(cellData.InMonth ? 1 : 0)"
+                      Outlined="true"
+                      Style="@GetCellStyle(cell, cellData.InMonth, cellData.IsSelected, cellData.IsToday)">
+
+                <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+                    @* Day number in cell corner *@
+                    <div style="display: flex; justify-content: center;">
+                        <MudText Typo="Typo.caption"
+                                 Style="@GetDayNumberStyle(cellData.IsSelected, cellData.IsToday, cellData.InMonth)">
+                            @cell.Day
+                        </MudText>
+                    </div>
+
+                    @* SECTION 3: Indicators (dots)
+                        Displays icons related to events, notes, and tasks.
+                        Uses extracted RenderFragment (RenderDot method) to avoid code repetition.
+                    *@
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;">
+
+                        @foreach (var ev in cellData.DayEvents)
+                        {
+                            var firstTag = ev.CalendarEventTags.FirstOrDefault()?.Tag;
+                            <CalendarDayDot @key="@ev.Id" Tag="@firstTag" TooltipText="@ev.Title"/>
+                        }
+
+                        @foreach (var note in cellData.DayNotes)
+                        {
+                            var firstTag = note.NoteTags.FirstOrDefault()?.Tag;
+                            <CalendarDayDot @key="@note.Id" Tag="@firstTag" TooltipText="@note.Title"/>
+                        }
+
+                        @foreach (var td in cellData.DayTodos)
+                        {
+                            var firstTag = td.TodoTaskTags.FirstOrDefault()?.Tag;
+                            <CalendarDayDot @key="@td.Id" Tag="@firstTag" TooltipText="@td.TaskName"/>
+                        }
+
+                    </div>
+                </div>
+            </MudPaper>
+        }
+        </div>
+    </MudSwipeArea>
+</div>
+

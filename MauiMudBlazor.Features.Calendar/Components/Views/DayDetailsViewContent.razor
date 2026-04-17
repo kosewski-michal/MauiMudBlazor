@@ -1,0 +1,299 @@
+@using System.Globalization
+@using MauiMudBlazor.Data.Entities
+@using MauiMudBlazor.Features.Calendar.Models.Data
+@using MauiMudBlazor.Features.Calendar.Models.Presentation
+@using MauiMudBlazor.Features.Calendar.Services.Implementations
+@using MauiMudBlazor.Services
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Services
+@using Microsoft.AspNetCore.Components
+@using MudBlazor
+
+<MudPaper Elevation="3" Outlined="true" Style="@GetDayDetailsStyle()" Class="@($"{FadeAnimationClass} dev-wm-host")" data-testid="calendar-day-details">
+    <DevWatermark Name="DayDetailsViewContent" />
+    <MudStack Spacing="@(Model.Compact ? 1 : 3)">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudText Typo="Typo.h6" Color="@(IsToday ? Color.Primary : Color.Default)">
+                    @DayName
+                </MudText>
+
+                <MudText Typo="Typo.subtitle1" Color="@(IsToday ? Color.Primary : Color.Tertiary)">
+                    @DateFullLabel
+                </MudText>
+
+                @if (RelativeDayLabel != null)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="@(IsToday ? Color.Primary : Color.Tertiary)" Variant="Variant.Filled">
+                        @RelativeDayLabel
+                    </MudChip>
+                }
+            </MudStack>
+
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                <MudTooltip Text="@AppLabels.CalendarAddEvent">
+                    <MudIconButton Icon="@Icons.Material.Filled.Add"
+                                   Variant="Variant.Filled"
+                                   Size="Size.Small"
+                                   Color="Color.Primary"
+                                   data-testid="calendar-day-add-event"
+                                   OnClick="@(() => Callbacks.AddEvent.InvokeAsync(Model.SelectedDay))" />
+                </MudTooltip>
+
+                @if (Model.ShowCloseButton)
+                {
+                    <MudTooltip Text="@AppLabels.DayDetailsClose">
+                        <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                       Size="Size.Small"
+                                       aria-label="@AppLabels.DayDetailsClose"
+                                       OnClick="@(() => Callbacks.OnClose.InvokeAsync())" />
+                    </MudTooltip>
+                }
+            </MudStack>
+        </MudStack>
+
+        @if (!Model.Compact)
+        {
+            <MudDivider/>
+        }
+
+        @* --- DAY ITEMS LIST --- *@
+        @if (HasAnyItems)
+        {
+            <MudStack Spacing="2">
+                @if (CurrentDayEvents.Any())
+                {
+                    @if (Model.ShowEventsLabel || CanReorderEvents)
+                    {
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                            @if (Model.ShowEventsLabel)
+                            {
+                                <MudText Typo="Typo.h6" Color="Color.Primary">@AppLabels.CalendarEvents</MudText>
+                            }
+                            @if (CanReorderEvents)
+                            {
+                                <MudTooltip Text="@(_isEventReorderingEnabled ? AppLabels.CalendarDisableEventReordering : AppLabels.CalendarEnableEventReordering)">
+                                    <MudIconButton Icon="@Icons.Material.Filled.SwapVert"
+                                                   Size="Size.Small"
+                                                   Color="@(_isEventReorderingEnabled ? Color.Primary : Color.Default)"
+                                                   aria-label="@(_isEventReorderingEnabled ? AppLabels.CalendarDisableEventReordering : AppLabels.CalendarEnableEventReordering)"
+                                                   aria-pressed="@(_isEventReorderingEnabled ? "true" : "false")"
+                                                   data-testid="calendar-event-reorder-toggle"
+                                                   OnClick="ToggleEventReordering" />
+                                </MudTooltip>
+                            }
+                        </MudStack>
+                    }
+
+                    @for (var i = 0; i < CurrentDayEvents.Count; i++)
+                    {
+                        var ev = CurrentDayEvents[i];
+                        var eventIndex = i;
+                        var reminderCount = ev.Reminders?.Count ?? 0;
+                        <div @key="@($"{ev.Id:N}-{ev.Order}-{ev.StartsAtUtc.Ticks}")" @onclick:stopPropagation="true">
+                            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                                <div class="flex-grow-1" style="min-width:0;">
+                                    <CalendarItemCard Item="ev"
+                                                      ItemType="CalendarItemType.Event"
+                                                      OnEdit="() => Callbacks.EditEvent.InvokeAsync(ev)"
+                                                      HasActions="@(Callbacks.DeleteEvent.HasDelegate || reminderCount > 0)">
+                                        <Actions>
+                                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                                @if (reminderCount > 0)
+                                                {
+                                                    <MudTooltip Text="@string.Format(AppLabels.EventRemindersCountTooltip, reminderCount)">
+                                                        <span class="calendar-reminder-indicator"
+                                                              role="img"
+                                                              aria-label="@string.Format(AppLabels.AriaEventRemindersCount, reminderCount)">
+                                                            <MudIcon Icon="@Icons.Material.Outlined.Notifications"
+                                                                     Size="Size.Small"
+                                                                     Style="@($"color: {GetEventTextColor(ev)};")" />
+                                                            <span class="calendar-reminder-count"
+                                                                  style="@GetReminderCountStyle(ev)"
+                                                                  aria-hidden="true">@reminderCount</span>
+                                                        </span>
+                                                    </MudTooltip>
+                                                }
+                                                @if (Callbacks.DeleteEvent.HasDelegate)
+                                                {
+                                                    <MudTooltip Text="@AppLabels.ActionDelete">
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                                       Size="Size.Small"
+                                                                       Color="Color.Default"
+                                                                       Style="@($"color: {GetEventTextColor(ev)};")"
+                                                                       aria-label="@AppLabels.AriaDeleteEvent"
+                                                                       data-testid="calendar-event-delete"
+                                                                       OnClick="() => Callbacks.DeleteEvent.InvokeAsync(ev)"/>
+                                                    </MudTooltip>
+                                                }
+                                            </MudStack>
+                                        </Actions>
+                                    </CalendarItemCard>
+                                </div>
+                                @if (_isEventReorderingEnabled && (Callbacks.MoveEventUp.HasDelegate || Callbacks.MoveEventDown.HasDelegate))
+                                {
+                                    <MudStack Row="true" Spacing="0" AlignItems="AlignItems.Center">
+                                        @if (Callbacks.MoveEventUp.HasDelegate)
+                                        {
+                                            <div @onclick:stopPropagation="true">
+                                                <MudTooltip Text="@AppLabels.MicroHabitMoveUp">
+                                                    <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowUp"
+                                                                   Size="Size.Small"
+                                                                   Disabled="@(eventIndex <= 0)"
+                                                                   aria-label="@AppLabels.AriaMoveEventUp"
+                                                                   data-testid="calendar-event-move-up"
+                                                                   OnClick="() => Callbacks.MoveEventUp.InvokeAsync(ev)"/>
+                                                </MudTooltip>
+                                            </div>
+                                        }
+                                        @if (Callbacks.MoveEventDown.HasDelegate)
+                                        {
+                                            <div @onclick:stopPropagation="true">
+                                                <MudTooltip Text="@AppLabels.MicroHabitMoveDown">
+                                                    <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                                   Size="Size.Small"
+                                                                   Disabled="@(eventIndex >= CurrentDayEvents.Count - 1)"
+                                                                   aria-label="@AppLabels.AriaMoveEventDown"
+                                                                   data-testid="calendar-event-move-down"
+                                                                   OnClick="() => Callbacks.MoveEventDown.InvokeAsync(ev)"/>
+                                                </MudTooltip>
+                                            </div>
+                                        }
+                                    </MudStack>
+                                }
+                            </MudStack>
+                        </div>
+                    }
+                }
+
+                @if (CurrentDayNotes.Any())
+                {
+                    <MudDivider/>
+                    <MudText Typo="Typo.h6" Color="Color.Secondary">@AppLabels.CalendarNotes</MudText>
+                    @foreach (var note in CurrentDayNotes)
+                    {
+                        <div @onclick:stopPropagation="true">
+                            <CalendarItemCard Item="note" ItemType="CalendarItemType.Note" OnEdit="@(async () => await Callbacks.EditNote.InvokeAsync(note))"/>
+                        </div>
+                    }
+                }
+
+                @if (CurrentDayTodos.Any())
+                {
+                    <MudDivider/>
+                    <MudText Typo="Typo.h6" Color="Color.Tertiary">@AppLabels.CalendarTodos</MudText>
+                    @foreach (var td in CurrentDayTodos)
+                    {
+                        <div @onclick:stopPropagation="true">
+                            <CalendarItemCard Item="td" ItemType="CalendarItemType.Todo" OnEdit="() => Callbacks.EditTodo.InvokeAsync(td)"/>
+                        </div>
+                    }
+                }
+            </MudStack>
+        }
+        else
+        {
+            <MudText Typo="Typo.body1" Color="Color.Default" Style="color: var(--mud-palette-text-secondary); opacity: 0.6;" Align="Align.Center" Class="@(Model.Compact ? "py-1" : "py-4")">
+                @AppLabels.DayDetailsEmpty
+            </MudText>
+        }
+
+        @if (!Model.Compact)
+        {
+            <MudDivider Class="my-2" />
+            <MudStack AlignItems="AlignItems.Center">
+                <MudLink Href="/daily-plan" Typo="Typo.body2" Class="py-2">
+                    @AppLabels.DashboardLinkDailyPlan
+                </MudLink>
+            </MudStack>
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    private bool _isEventReorderingEnabled;
+
+    [Inject] private DarkModeService DarkModeService { get; set; } = null!;
+    [Inject] private ITagColorService TagColorService { get; set; } = null!;
+
+    [Parameter] public DayDetailsViewModel Model { get; set; } = new();
+    [Parameter] public string FadeAnimationClass { get; set; } = string.Empty;
+    [Parameter] public DayDetailsCallbacksModel Callbacks { get; set; } = new();
+
+    private DateOnly DayKey => DateOnly.FromDateTime(Model.SelectedDay);
+    private bool IsToday => Model.SelectedDay.Date == DateTime.Today;
+    private string DayName => Model.SelectedDay.ToString("dddd", AppLabels.Culture);
+    private string DateFullLabel => Model.SelectedDay.ToString("d MMMM", AppLabels.Culture);
+    private string? RelativeDayLabel => CalendarFormattingService.GetRelativeDayLabel(Model.SelectedDay, AppLabels.CalendarToday);
+    private List<CalendarEvent> CurrentDayEvents => Model.CalendarData.EventsByDay.GetValueOrDefault(DayKey) ?? [];
+    private string GetEventTextColor(CalendarEvent ev) => CalendarEventHelper.GetEventTextColor(ev, TagColorService);
+    private string GetEventBackgroundColor(CalendarEvent ev) => CalendarEventHelper.GetEventBackgroundColor(ev, TagColorService);
+    private string GetReminderCountStyle(CalendarEvent ev)
+    {
+        var eventTextColor = GetEventTextColor(ev);
+        var useLightBadge = string.Equals(eventTextColor, "#FFFFFF", StringComparison.OrdinalIgnoreCase) ||
+                            eventTextColor.StartsWith("var(", StringComparison.Ordinal);
+        var badgeBackground = useLightBadge ? "#FFFFFF" : "#000000";
+        var badgeTextColor = useLightBadge ? "#000000" : "#FFFFFF";
+
+        return $"--reminder-card-background: {GetEventBackgroundColor(ev)}; --reminder-count-background: {badgeBackground}; --reminder-count-color: {badgeTextColor};";
+    }
+
+    private List<Note> CurrentDayNotes => Model.CalendarData.NotesByDay.GetValueOrDefault(DayKey) ?? [];
+    private List<TodoTask> CurrentDayTodos => Model.CalendarData.TodosByDay.GetValueOrDefault(DayKey) ?? [];
+    private bool HasAnyItems => CurrentDayEvents.Any() || CurrentDayNotes.Any() || CurrentDayTodos.Any();
+    private bool CanReorderEvents =>
+        CurrentDayEvents.Count > 1 &&
+        (Callbacks.MoveEventUp.HasDelegate || Callbacks.MoveEventDown.HasDelegate);
+
+    private string? WeekendBackgroundColor => CalendarFormattingService.GetWeekendBackgroundColor(Model.SelectedDay, DarkModeService.IsDarkMode);
+
+    private string? TodayBorderStyle
+    {
+        get
+        {
+            var isToday = Model.SelectedDay.Date == DateTime.Today;
+            return !isToday ? null : "border: 2px solid #BD93F9; box-shadow: 0 0 8px rgba(189, 147, 249, 0.5);";
+        }
+    }
+
+    private string GetDayDetailsStyle()
+    {
+        var styles = new List<string>();
+        var isDarkMode = DarkModeService.IsDarkMode;
+
+        var bgColor = WeekendBackgroundColor;
+        if (bgColor != null)
+            styles.Add($"background-color: {bgColor};");
+
+        var borderStyle = TodayBorderStyle;
+        if (borderStyle != null)
+        {
+            styles.Add(borderStyle);
+        }
+        else
+        {
+            styles.Add("border: 1px solid #999999;");
+            if (isDarkMode) styles.Add("box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);");
+        }
+
+        styles.Add(Model.Compact ? "padding: 8px;" : "padding: 16px;");
+        styles.Add(Model.Compact ? "margin: 2px 0;" : "margin-top: 16px;");
+        styles.Add("border-radius: 8px;");
+
+        return string.Join(" ", styles);
+    }
+
+    protected override void OnInitialized()
+    {
+        DarkModeService.DarkModeChanged += OnDarkModeChanged;
+    }
+
+    private void ToggleEventReordering() =>
+        _isEventReorderingEnabled = !_isEventReorderingEnabled;
+
+    private void OnDarkModeChanged(object? sender, EventArgs e)
+    {
+        StateHasChanged();
+    }
+}

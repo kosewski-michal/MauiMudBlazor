@@ -1,0 +1,110 @@
+<style>
+    .mini-calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 4px;
+    }
+
+    .mini-calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+    }
+
+    .mini-calendar-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+        min-height: 32px;
+        position: relative;
+    }
+
+    .mini-calendar-cell:hover {
+        background-color: var(--mud-palette-action-hover);
+    }
+
+    .mini-calendar-cell.selected {
+        background-color: #6272A4;
+        border: none;
+    }
+
+    .mini-calendar-cell.today {
+        border: 2px solid #BD93F9;
+    }
+
+    .mini-calendar-cell.other-month {
+        opacity: 0.5;
+    }
+
+    .mini-day-number {
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 1px;
+    }
+
+    .mini-dots-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 1px;
+        justify-content: center;
+    }
+
+    .mini-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+    }
+</style>
+
+<div class="mini-calendar-container dev-wm-host">
+    <DevWatermark Name="MiniMonthCalendar" />
+    <div class="mini-calendar-weekdays">
+        @foreach (var label in WeekdayAbbreviations)
+        {
+            <div style="text-align: center;">
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Style="font-size: 10px;">
+                    @label
+                </MudText>
+            </div>
+        }
+    </div>
+
+    <div class="mini-calendar-grid">
+        @foreach (var cell in CalendarCells)
+        {
+            var cellData = GetCellData(cell);
+
+            <div class="mini-calendar-cell @(cellData.InMonth ? "" : "other-month") @(cellData.IsSelected ? "selected" : "") @(cellData.IsToday ? "today" : "")"
+                 style="@GetCellStyle(cell, cellData.InMonth, cellData.IsSelected, cellData.IsToday)"
+                 @onclick="@(() => SelectDay(cell))">
+
+                <MudText Typo="Typo.caption"
+                         Class="mini-day-number"
+                         Style="@GetDayNumberStyle(cellData.IsSelected, cellData.IsToday, cellData.InMonth)">
+                    @cell.Day
+                </MudText>
+
+                @if (cellData.TotalIndicators > 0)
+                {
+                    <div class="mini-dots-row">
+                        @for (int i = 0; i < Math.Min(cellData.TotalIndicators, 5); i++)
+                        {
+                            var color = GetIndicatorColor(cellData, i);
+                            <div class="mini-dot" style="background-color: @color;"></div>
+                        }
+                        @if (cellData.TotalIndicators > 5)
+                        {
+                            <div class="mini-dot" style="background-color: #999;"></div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

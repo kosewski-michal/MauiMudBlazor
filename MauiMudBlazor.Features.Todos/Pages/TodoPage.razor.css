@@ -1,0 +1,21 @@
+/* Tag filter: vertical rhythm; avoid horizontal scroll on narrow screens */
+.todo-filter-tags {
+    min-width: 0;
+}
+
+/* Ensure search and sort fields have equal height */
+.todo-filter-row {
+    align-items: flex-end;
+}
+
+.todo-filter-row .mud-textfield,
+.todo-filter-row .mud-select {
+    height: 56px;
+}
+
+@media (max-width: 899px) {
+    .todo-filter-predefined,
+    .todo-filter-custom {
+        justify-content: flex-start;
+    }
+}

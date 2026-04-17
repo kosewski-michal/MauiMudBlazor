@@ -1,0 +1,70 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Services
+<div class="dev-wm-host">
+<DevWatermark Name="IconPicker" />
+<MudAutocomplete T="string"
+                 Label="@AppLabels.ChooseIcon"
+                 @bind-Value="SelectedIconName"
+                 SearchFunc="@SearchIcons"
+                 AdornmentIcon="@IconHelper.GetIcon(SelectedIconName)"
+                 AdornmentColor="Color.Primary"
+                 Variant="Variant.Outlined"
+                 Clearable="true"
+                 MaxItems="100"
+                 CoerceText="true"
+                 CoerceValue="true"
+                 ResetValueOnEmptyText="true"
+                 Placeholder="@AppLabels.ChooseIconPlaceholder">
+    <ItemTemplate Context="name">
+        <div class="d-flex align-center">
+            @* Wyświetlamy ikonę na podstawie nazwy *@
+            <MudIcon Icon="@IconHelper.GetIcon(name)" Class="mr-3" Size="Size.Small"/>
+            <MudText>@name</MudText>
+        </div>
+    </ItemTemplate>
+</MudAutocomplete>
+</div>
+
+@code {
+    [Parameter]
+    public string SelectedIconName { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback<string> SelectedIconNameChanged { get; set; }
+
+    private string _previousSelectedIconName = string.Empty;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_previousSelectedIconName != SelectedIconName)
+        {
+            _previousSelectedIconName = SelectedIconName;
+            SelectedIconNameChanged.InvokeAsync(SelectedIconName);
+        }
+    }
+
+    private static string GetDisplayIcon(string iconValue)
+    {
+        if (string.IsNullOrWhiteSpace(iconValue))
+            return string.Empty;
+
+        // If it's already a full MudBlazor icon path or SVG path, use it directly
+        if (iconValue.Contains('.') || iconValue.StartsWith("M"))
+            return iconValue;
+
+        // Otherwise use IconHelper to map short name to full path
+        return IconHelper.GetIcon(iconValue);
+    }
+
+    private Task<IEnumerable<string>> SearchIcons(string value, CancellationToken token)
+    {
+        var names = IconHelper.GetNames();
+
+        if (string.IsNullOrEmpty(value))
+            return Task.FromResult(names.Take(20).AsEnumerable());
+
+        return Task.FromResult(names
+            .Where(x => x.Contains(value, StringComparison.InvariantCultureIgnoreCase))
+            .Take(50));
+    }
+
+}

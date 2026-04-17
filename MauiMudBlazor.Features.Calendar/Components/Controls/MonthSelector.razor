@@ -1,0 +1,54 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+@using System.Globalization
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.Center" Wrap="Wrap.Wrap" Spacing="2" Class="mb-4 dev-wm-host">
+    <DevWatermark Name="MonthSelector" />
+    <div class="d-flex flex-column align-center">
+        @* Pasek nawigacji miesiąca *@
+        <div class="d-flex align-center justify-center">
+            <MudTooltip Text="@AppLabels.CalendarPreviousMonth">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                               Color="Color.Primary"
+                               OnClick="() => PreviousMonth.InvokeAsync()"/>
+            </MudTooltip>
+
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Primary"
+                       OnClick="@(() => _isExpanded = !_isExpanded)"
+                       EndIcon="@(_isExpanded ? Icons.Material.Filled.ArrowDropUp : Icons.Material.Filled.ArrowDropDown)"
+                       Class="mx-2 px-4 shadow-none">
+                <MudText Typo="Typo.h6">@MonthTitle</MudText>
+            </MudButton>
+
+            <MudTooltip Text="@AppLabels.CalendarNextMonth">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                               Color="Color.Primary"
+                               OnClick="() => NextMonth.InvokeAsync()"/>
+            </MudTooltip>
+        </div>
+
+        @* Rozwijana siatka miesięcy *@
+        <MudCollapse Expanded="_isExpanded">
+            <MonthPicker SelectedMonth="MonthAnchor" SelectedMonthChanged="HandleMonthSelected" />
+        </MudCollapse>
+    </div>
+</MudStack>
+
+@code {
+    private bool _isExpanded;
+
+    [Parameter] public DateTime MonthAnchor { get; set; }
+    [Parameter] public EventCallback PreviousMonth { get; set; }
+    [Parameter] public EventCallback NextMonth { get; set; }
+    [Parameter] public EventCallback<DateTime> MonthPickerChanged { get; set; }
+
+    private string MonthTitle =>
+        $"{AppLabels.Culture.TextInfo.ToTitleCase(AppLabels.Culture.DateTimeFormat.GetMonthName(MonthAnchor.Month))} {MonthAnchor.Year}";
+
+    private void HandleMonthSelected(DateTime date)
+    {
+        _isExpanded = false;
+        MonthPickerChanged.InvokeAsync(date);
+    }
+}

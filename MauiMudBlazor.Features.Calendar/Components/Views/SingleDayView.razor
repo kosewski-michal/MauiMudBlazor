@@ -1,0 +1,150 @@
+@using MauiMudBlazor.Shared.Common
+@using System.Globalization
+
+<link href="SingleDayView.razor.css" rel="stylesheet" />
+
+<MudPaper Class="@($"pa-4 {SlideAnimationClass} dev-wm-host")" Style="@($"background-color: {WeekendBackgroundColor ?? "var(--mud-palette-surface)"};")" Elevation="2">
+    <DevWatermark Name="SingleDayView" />
+    @* Day Header *@
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudText Typo="Typo.subtitle2" Color="@(Date.Date == DateTime.Today ? Color.Primary : Color.Default)">
+            @GetDayName(Date)
+        </MudText>
+
+        <MudText Typo="Typo.body2" Color="@(Date.Date == DateTime.Today ? Color.Primary : Color.Tertiary)">
+            @Date.ToString("dd MMMM yyyy")
+        </MudText>
+
+        @if (RelativeDayLabel != null)
+        {
+            <MudChip T="string" Size="Size.Small" Color="@(Date.Date == DateTime.Today ? Color.Primary : Color.Tertiary)" Variant="Variant.Filled">
+                @RelativeDayLabel
+            </MudChip>
+        }
+        <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Filled">
+            @Events.Count
+        </MudChip>
+
+        <MudTooltip Text="@AppLabels.CalendarAddEvent">
+            <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" Color="Color.Primary" OnClick="@(() => OnAddEvent.InvokeAsync((TimeSpan?)null))"/>
+        </MudTooltip>
+    </MudStack>
+
+    @* All-day Events *@
+    @if (AllDayEvents.Count > 0)
+    {
+        <div class="mb-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
+                <MudText Typo="Typo.subtitle2">@AppLabels.CalendarAllDaySection</MudText>
+                <MudIconButton Icon="@Icons.Material.Filled.Add" OnClick="@(() => OnAddEvent.InvokeAsync((TimeSpan?)null))" Color="Color.Primary" Size="Size.Small"/>
+            </MudStack>
+            <MudStack Spacing="2">
+                @foreach (var evt in AllDayEvents)
+                {
+                    var bgColor = GetEventBackgroundColor(evt);
+                    var textColor = GetEventTextColor(evt);
+                    var icon = GetEventIcon(evt);
+
+                    <div class="event-card all-day-event"
+                         style="@($"background-color: {bgColor}; color: {textColor};")"
+                         @onclick="@(() => OnEditEvent.InvokeAsync(evt))">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                @if (!string.IsNullOrEmpty(icon))
+                                {
+                                    <MudIcon Icon="@icon" Size="Size.Small"/>
+                                }
+                                <MudText Typo="Typo.body1">@evt.Title</MudText>
+                            </MudStack>
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" @onclick="@(() => OnDeleteEvent.InvokeAsync(evt))" Color="Color.Inherit" Size="Size.Small"/>
+                        </MudStack>
+                    </div>
+                }
+            </MudStack>
+        </div>
+    }
+
+    @* Time Grid *@
+    @{
+        // Hour-row height depends on the current display mode
+        int rowHeight = IsCompactView ? 40 : 80;
+        int totalHeight = (GridEndHour - GridStartHour) * rowHeight;
+    }
+    <div class="time-grid-container @(IsCompactView ? "compact-view" : "")">
+        <div class="time-grid" style="height: @(totalHeight)px;">
+            @for (var hour = GridStartHour; hour < GridEndHour; hour++)
+            {
+                <div class="hour-row" style="height: @(rowHeight)px;">
+                    <div class="hour-label">@FormatTime(TimeSpan.FromHours(hour))</div>
+                    <div class="hour-slots">
+                        @for (var slot = 0; slot < 2; slot++)
+                        {
+                            var currentHour = hour;
+                            var currentSlot = slot;
+                            var slotTime = TimeSpan.FromHours(currentHour) + TimeSpan.FromMinutes(currentSlot * 30);
+
+                            <div class="time-slot"
+                                 style="height: @(rowHeight / 2)px;"
+                                 data-testid="daily-plan-time-slot"
+                                 data-slot-time="@FormatTime(slotTime)"
+                                 @onclick="@(() => OnAddEvent.InvokeAsync(slotTime))">
+                                <span class="slot-time">@FormatTime(slotTime)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="events-overlay">
+                @foreach (var evt in TimedEvents)
+                {
+                    var (startSlot, durationSlots) = GetEventDisplaySlots(evt);
+                    var slotHeight = IsCompactView ? 20 : 40;
+
+                    var topPosition = startSlot * slotHeight;
+                    var height = durationSlots * slotHeight;
+
+                    var bgColor = GetEventBackgroundColor(evt);
+                    var textColor = GetEventTextColor(evt);
+                    var icon = GetEventIcon(evt);
+
+                    <div class="event-block"
+                         data-testid="daily-plan-event-block"
+                         data-event-title="@evt.Title"
+                         style="@($"top: {topPosition}px; height: {height}px; background-color: {bgColor}; color: {textColor};")"
+                         @onclick="@(() => OnEditEvent.InvokeAsync(evt))">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                @if (!string.IsNullOrEmpty(icon))
+                                {
+                                    <MudIcon Icon="@icon" Size="Size.Small"/>
+                                }
+                                <MudText Typo="Typo.body2" Class="event-title">
+                                    @evt.Title
+                                    <MudText Typo="Typo.caption" Class="text-secondary" Inline="true">
+                                        (@FormatTime(evt.StartsAtUtc.ToLocalTime().TimeOfDay)
+                                        @if (evt.EndsAtUtc.HasValue)
+                                        {
+                                            @(" - " + FormatTime(evt.EndsAtUtc.Value.ToLocalTime().TimeOfDay))
+                                        })
+                                    </MudText>
+                                </MudText>
+                            </MudStack>
+                            <div @onclick:stopPropagation="true">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete"
+                                               data-testid="daily-plan-event-delete"
+                                               OnClick="@(() => OnDeleteEvent.InvokeAsync(evt))"
+                                               Color="Color.Inherit"
+                                               Size="Size.Small"/>
+                            </div>
+                        </MudStack>
+                        @if (!string.IsNullOrEmpty(evt.Description))
+                        {
+                            <MudText Typo="Typo.caption" Class="event-description">@evt.Description</MudText>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</MudPaper>

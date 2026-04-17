@@ -1,0 +1,148 @@
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Features.Map.Helpers
+@using MauiMudBlazor.Shared.Common
+
+@if (Trip is not null)
+{
+    <MudStack Spacing="2" Class="map-trip-detail dev-wm-host">
+        <DevWatermark Name="MapTripDetailPanel" />
+        @if (TotalTrips > 1)
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudTooltip Text="@AppLabels.MapTripPrev">
+                    <MudIconButton Icon="@Icons.Material.Outlined.ChevronLeft" Size="Size.Small"
+                                   Disabled="@(TripIndex <= 0)" OnClick="OnPrevious" />
+                </MudTooltip>
+                <MudText Typo="Typo.caption">@string.Format(AppLabels.MapTripNavCounter, TripIndex + 1, TotalTrips)</MudText>
+                <MudTooltip Text="@AppLabels.MapTripNext">
+                    <MudIconButton Icon="@Icons.Material.Outlined.ChevronRight" Size="Size.Small"
+                                   Disabled="@(TripIndex >= TotalTrips - 1)" OnClick="OnNext" />
+                </MudTooltip>
+            </MudStack>
+        }
+
+        <MudText Typo="Typo.h6">@Trip.Name</MudText>
+
+        @if (!string.IsNullOrWhiteSpace(Trip.Details.Description))
+        {
+            <MudText Typo="Typo.body2">@Trip.Details.Description</MudText>
+        }
+
+        <MudText Typo="Typo.caption" Color="Color.Secondary">
+            @string.Format(AppLabels.MapTripStats, Trip.Details.TotalKm, Trip.Details.DriveMinutes)
+            @if (!string.IsNullOrWhiteSpace(Trip.Details.DayDurationDescription))
+            {
+                <span> · @Trip.Details.DayDurationDescription</span>
+            }
+        </MudText>
+
+        @if (!string.IsNullOrWhiteSpace(Trip.Details.RoadQuality) || !string.IsNullOrWhiteSpace(Trip.Details.RoadQualityDescription))
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapTripRoads</MudText>
+            <MudText Typo="Typo.body2">
+                @(Trip.Details.RoadQuality ?? "")
+                @if (!string.IsNullOrWhiteSpace(Trip.Details.RoadQualityDescription))
+                {
+                    <span> — @Trip.Details.RoadQualityDescription</span>
+                }
+            </MudText>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Trip.Details.Fees) || !string.IsNullOrWhiteSpace(Trip.Details.FeesDescription))
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapTripFees</MudText>
+            <MudText Typo="Typo.body2">
+                @(Trip.Details.Fees ?? "")
+                @if (!string.IsNullOrWhiteSpace(Trip.Details.FeesDescription))
+                {
+                    <span> — @Trip.Details.FeesDescription</span>
+                }
+            </MudText>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Trip.Details.Tips))
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapTripTips</MudText>
+            <MudText Typo="Typo.body2">@Trip.Details.Tips</MudText>
+        }
+
+        @if (Trip.Details.Stages.Count > 0)
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapTripStages</MudText>
+            @foreach (var stage in Trip.Details.Stages)
+            {
+                var slug = stage.PlaceSlug;
+                <MudButton Variant="Variant.Text"
+                           Class="map-trip-stop-btn pa-0 mb-1"
+                           FullWidth="true"
+                           OnClick="@(() => OnStageClicked.InvokeAsync(slug))">
+                    <MudPaper Class="pa-2 w-100" Elevation="0" Outlined="true">
+                        <MudText Typo="Typo.body2">
+                            @if (!string.IsNullOrWhiteSpace(stage.Time))
+                            {
+                                <strong>@stage.Time</strong>
+                                <span> · </span>
+                            }
+                            @ResolveStageName(stage.PlaceSlug)
+                        </MudText>
+                        @if (!string.IsNullOrWhiteSpace(stage.Description))
+                        {
+                            <MudText Typo="Typo.caption">@stage.Description</MudText>
+                        }
+                    </MudPaper>
+                </MudButton>
+            }
+        }
+        else if (Trip.Details.StopPlaceIds.Count > 0)
+        {
+            <MudText Typo="Typo.subtitle2">@AppLabels.MapTripStops</MudText>
+            @foreach (var stopId in Trip.Details.StopPlaceIds)
+            {
+                var id = stopId;
+                <MudButton Variant="Variant.Text"
+                           Class="map-trip-stop-btn pa-0 mb-1"
+                           FullWidth="true"
+                           OnClick="@(() => OnStopClicked.InvokeAsync(id))">
+                    <MudPaper Class="pa-2 w-100" Elevation="0" Outlined="true">
+                        <MudText Typo="Typo.body2">@ResolveStopName(id)</MudText>
+                    </MudPaper>
+                </MudButton>
+            }
+        }
+
+        <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OnClearRoute">@AppLabels.MapClearRoute</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OnEdit">@AppLabels.MapEditTrip</MudButton>
+            @if (Trip.IsCustom)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" OnClick="OnDelete">@AppLabels.MapDeleteTrip</MudButton>
+            }
+        </MudStack>
+    </MudStack>
+}
+
+@code {
+    [Parameter] public MapTripViewModel? Trip { get; set; }
+
+    [Parameter] public int TripIndex { get; set; }
+
+    [Parameter] public int TotalTrips { get; set; }
+
+    [Parameter] public Func<Guid, string> ResolveStopName { get; set; } = id => id.ToString()[..8];
+
+    [Parameter] public Func<string?, string> ResolveStageName { get; set; } = slug => slug ?? "";
+
+    [Parameter] public EventCallback OnPrevious { get; set; }
+
+    [Parameter] public EventCallback OnNext { get; set; }
+
+    [Parameter] public EventCallback OnClearRoute { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnStopClicked { get; set; }
+
+    [Parameter] public EventCallback<string?> OnStageClicked { get; set; }
+}

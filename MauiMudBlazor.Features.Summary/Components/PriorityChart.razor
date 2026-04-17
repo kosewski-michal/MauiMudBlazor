@@ -1,0 +1,15 @@
+@if (ChartData.Length > 0)
+{
+    <MudItem xs="12" md="6" Class="dev-wm-host">
+        <DevWatermark Name="PriorityChart" />
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@AppLabels.TaskPriorities</MudText>
+            <MudChart ChartType="ChartType.Donut"
+                       InputData="@ChartData"
+                       XAxisLabels="@ChartLabels"
+                       ChartOptions="@ChartOptions"
+                       Width="100%"
+                       Height="300px" />
+        </MudPaper>
+    </MudItem>
+}

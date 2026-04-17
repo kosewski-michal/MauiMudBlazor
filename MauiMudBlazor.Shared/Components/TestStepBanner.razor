@@ -1,0 +1,138 @@
+@namespace MauiMudBlazor.Shared.Components
+@using MauiMudBlazor.Shared.Services.Interfaces
+@using Microsoft.JSInterop
+@inject ITestBannerStateService TestBannerState
+@inject IJSRuntime JsRuntime
+@implements IDisposable
+
+@if (TestBannerState.IsActive && !string.IsNullOrWhiteSpace(TestBannerState.CurrentTest))
+{
+    <div class="test-banner" role="status" aria-live="polite" aria-atomic="true">
+        <div class="test-banner-content">
+            <span class="test-banner-label">TEST:</span>
+            <span class="test-banner-name">@TestBannerState.CurrentTest</span>
+            @if (!string.IsNullOrWhiteSpace(TestBannerState.CurrentStep))
+            {
+                <span class="test-banner-separator">•</span>
+                <span class="test-banner-step">@TestBannerState.CurrentStep</span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private IJSObjectReference? _module;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _module = await JsRuntime.InvokeAsync<IJSObjectReference>(
+                    "import", "./js/test-step-banner.js");
+                await _module.InvokeVoidAsync("setupTestBannerListener", DotNetObjectReference.Create(this));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"TestStepBanner JS init failed: {ex.Message}");
+            }
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        TestBannerState.StateChanged += OnTestStateChanged;
+    }
+
+    private void OnTestStateChanged(object? sender, EventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable("OnTestBannerChanged")]
+    public void OnTestBannerChanged(string? testName, string? stepDesc, bool isActive)
+    {
+        if (isActive && !string.IsNullOrWhiteSpace(testName))
+        {
+            TestBannerState.SetTestStep(testName, stepDesc ?? "");
+        }
+        else
+        {
+            TestBannerState.Clear();
+        }
+    }
+
+    public void Dispose()
+    {
+        TestBannerState.StateChanged -= OnTestStateChanged;
+        _module?.DisposeAsync();
+    }
+}
+
+<style>
+    .test-banner {
+        position: fixed;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999999;
+        padding: 16px 32px;
+        border-radius: 0 0 12px 12px;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.95) 0%, rgba(220, 38, 38, 0.98) 100%);
+        color: #ffffff;
+        border: 2px solid rgba(248, 113, 113, 0.6);
+        border-top: none;
+        font-size: 13px;
+        font-weight: 700;
+        pointer-events: none;
+        box-shadow: 0 8px 32px rgba(239, 68, 68, 0.5);
+        animation: slideInDown 0.4s ease-out;
+        font-family: 'Roboto Mono', 'Courier New', monospace;
+    }
+
+    .test-banner-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .test-banner-label {
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.95);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 11px;
+    }
+
+    .test-banner-name {
+        font-weight: 700;
+        color: #fca5a5;
+        font-family: 'Roboto Mono', monospace;
+        font-size: 14px;
+    }
+
+    .test-banner-separator {
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 300;
+    }
+
+    .test-banner-step {
+        color: #fecaca;
+        font-family: 'Roboto Mono', monospace;
+        font-size: 13px;
+    }
+
+    @@keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    }
+</style>

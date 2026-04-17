@@ -1,0 +1,46 @@
+@page "/summary"
+@using MauiMudBlazor.Features.Summary.Models
+
+<MudStack Spacing="3" Class="pa-4 dev-wm-host">
+    <DevWatermark Name="SummaryPage" />
+    <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.SummaryTitle</MudText>
+
+    <PeriodSelector SelectedPeriod="SelectedPeriod"
+                    SelectedPeriodChanged="OnSelectedPeriodChanged"
+                    SelectedMonth="SelectedMonth"
+                    SelectedMonthChanged="OnMonthChanged"
+                    FromDate="FromDate"
+                    FromDateChanged="OnFromDateChanged"
+                    ToDate="ToDate"
+                    ToDateChanged="OnToDateChanged" />
+
+    @if (Statistics != null)
+    {
+        <StatisticsCards Statistics="Statistics" />
+
+        <MudGrid Spacing="2">
+            <EventTimeChart EventTimeDistribution="Statistics.EventTimeDistribution" />
+
+            @if (SelectedPeriod == TimePeriodType.Week)
+            {
+                <WeeklyChart WeeklyCounts="Statistics.WeeklyCounts" />
+            }
+            else if (SelectedPeriod == TimePeriodType.Month)
+            {
+                <MonthlyChart MonthlyCounts="Statistics.MonthlyCounts" />
+            }
+
+            <TagDistributionChart TagDistribution="Statistics.TagDistribution" />
+
+            <DayOfWeekChart DayOfWeekDistribution="Statistics.DayOfWeekDistribution" />
+
+            <PriorityChart PriorityDistribution="Statistics.PriorityDistribution" />
+        </MudGrid>
+    }
+    else
+    {
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.body1">@AppLabels.SummaryNoData</MudText>
+        </MudPaper>
+    }
+</MudStack>

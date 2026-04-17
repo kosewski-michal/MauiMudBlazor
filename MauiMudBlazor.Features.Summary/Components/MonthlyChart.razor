@@ -1,0 +1,14 @@
+@if (MonthlyCounts.Any())
+{
+    <MudItem xs="12" Class="dev-wm-host">
+        <DevWatermark Name="MonthlyChart" />
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@AppLabels.SummaryMonthlyChart</MudText>
+            <MudChart ChartType="ChartType.Bar"
+                       ChartSeries="@ChartSeries"
+                       XAxisLabels="@ChartLabels"
+                       Width="100%"
+                       Height="300px" />
+        </MudPaper>
+    </MudItem>
+}

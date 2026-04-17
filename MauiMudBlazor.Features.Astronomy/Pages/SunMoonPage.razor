@@ -1,0 +1,297 @@
+@page "/sun-moon"
+@using MauiMudBlazor.Features.Astronomy.Components
+@using MauiMudBlazor.Features.Astronomy.Helpers
+@using MauiMudBlazor.Features.Calendar.Components.Controls
+
+<MudStack Spacing="3" Class="pa-4 sun-moon-page dev-wm-host">
+    <DevWatermark Name="SunMoonPage" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="app-page-header sun-moon-page-title">
+        <MudAvatar Color="Color.Warning" Size="Size.Small" Variant="Variant.Filled">
+            <MudIcon Icon="@Icons.Material.Filled.WbTwilight" Size="Size.Small" />
+        </MudAvatar>
+        <MudText Typo="Typo.h5" Color="Color.Warning" Class="app-page-title">@AppLabels.SunMoonTitle</MudText>
+    </MudStack>
+
+    <MudPaper Class="pa-4" Elevation="2">
+        <MudStack Spacing="2">
+            <MonthSelector MonthAnchor="_calendarVm.MonthAnchor"
+                           PreviousMonth="PreviousMonthAsync"
+                           NextMonth="NextMonthAsync"
+                           MonthPickerChanged="OnMonthPickerChangedAsync" />
+            <MiniMonthCalendar CalendarCells="_calendarVm.CalendarCells"
+                               WeekdayAbbreviations="_calendarVm.WeekdayAbbreviations"
+                               MonthAnchor="_calendarVm.MonthAnchor"
+                               CalendarData="_calendarVm.CalendarData"
+                               SelectedDate="SelectedDate"
+                               OnDaySelected="OnMiniCalendarDaySelectedAsync" />
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                <MudIcon Icon="@Icons.Material.Outlined.Place" Color="Color.Info" Size="Size.Small" />
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.SunMoonLocation:</MudText>
+                <MudChip T="string" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.LocationOn">
+                    @DayInfo.LocationName
+                </MudChip>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 weather-section" Elevation="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3" Wrap="Wrap.Wrap">
+            <MudIcon Icon="@Icons.Material.Filled.Cloud" Color="Color.Primary" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Color="Color.Primary">@AppLabels.SunMoonWeatherSection</MudText>
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
+                @AppLabels.SunMoonWeatherModel
+            </MudChip>
+        </MudStack>
+
+        @if (WeatherLoading)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-3" />
+        }
+        else if (WeatherForecast is null)
+        {
+            <MudPaper Class="pa-3 info-tile" Outlined="true">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.SunMoonWeatherUnavailable</MudText>
+            </MudPaper>
+        }
+        else
+        {
+            <MudGrid Spacing="2" Class="mb-3">
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="pa-3 info-tile" Outlined="true">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudAvatar Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.Thermostat" />
+                            </MudAvatar>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonWeatherTempMin / @AppLabels.SunMoonWeatherTempMax</MudText>
+                                <MudText Typo="Typo.subtitle1" Color="@GetSummaryTemperatureColor(WeatherForecast)">@FormatTemperatureRange(WeatherForecast)</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="pa-3 info-tile" Outlined="true">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudAvatar Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.WaterDrop" />
+                            </MudAvatar>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonWeatherPrecipitation</MudText>
+                                <MudText Typo="Typo.subtitle1" Color="@GetSummaryPrecipitationColor(WeatherForecast)">@($"{WeatherForecast.TotalPrecipitationMm:F1} mm")</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="pa-3 info-tile" Outlined="true">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudAvatar Color="Color.Secondary" Variant="Variant.Outlined" Size="Size.Small">
+                                <MudIcon Icon="@Icons.Material.Filled.Cloud" />
+                            </MudAvatar>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonWeatherCloudCover</MudText>
+                                <MudText Typo="Typo.subtitle1" Color="@GetSummaryCloudColor(WeatherForecast)">@FormatAverageCloudCover(WeatherForecast.AverageCloudCoverPercent)</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+            </MudGrid>
+
+            <AstronomyErrorBoundary SectionName="Wykres pogody godzinowej">
+                <WeatherHourlySvgView Forecast="WeatherForecast" />
+            </AstronomyErrorBoundary>
+
+            <MudPaper Class="pa-2 info-tile" Outlined="true" Style="max-height: 320px; overflow-y: auto;">
+                <MudSimpleTable Dense="true" Hover="true" Striped="true">
+                    <thead>
+                        <tr>
+                            <th>@AppLabels.SunMoonWeatherHour</th>
+                            <th>°C</th>
+                            <th>mm</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hour in WeatherForecast.Hourly)
+                        {
+                            <tr>
+                                <td>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                        <MudIcon Icon="@WeatherChartHelper.GetConditionIcon(hour)"
+                                                 Color="@WeatherChartHelper.GetConditionColor(hour)"
+                                                 Size="Size.Small" />
+                                        @FormatHour(hour.Time)
+                                    </MudStack>
+                                </td>
+                                <td>
+                                    <MudText Color="@WeatherChartHelper.GetTemperatureColor(hour.TemperatureC)">
+                                        @FormatTemperature(hour.TemperatureC)
+                                    </MudText>
+                                </td>
+                                <td>
+                                    <MudText Color="@WeatherChartHelper.GetPrecipitationColor(hour.PrecipitationMm)">
+                                        @FormatPrecipitation(hour.PrecipitationMm)
+                                    </MudText>
+                                </td>
+                                <td>
+                                    <MudText Color="@WeatherChartHelper.GetCloudCoverColor(hour.CloudCoverPercent)">
+                                        @FormatCloudCover(hour.CloudCoverPercent)
+                                    </MudText>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2">@AppLabels.SunMoonWeatherAttribution</MudText>
+        }
+    </MudPaper>
+
+    <MudPaper Class="pa-4 name-days-section" Elevation="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+            <MudIcon Icon="@Icons.Material.Filled.Cake" Color="Color.Success" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Color="Color.Success">@AppLabels.SunMoonNameDaysSection</MudText>
+        </MudStack>
+
+        <MudPaper Class="pa-3 info-tile" Outlined="true">
+            @if (!string.IsNullOrWhiteSpace(DayInfo.NameDays))
+            {
+                <MudText Typo="Typo.body1">@DayInfo.NameDays</MudText>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.SunMoonNameDaysEmpty</MudText>
+            }
+        </MudPaper>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 sun-section" Elevation="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+            <MudIcon Icon="@Icons.Material.Filled.WbSunny" Color="Color.Warning" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Color="Color.Warning">@AppLabels.SunMoonSunSection</MudText>
+        </MudStack>
+
+        <MudGrid Spacing="2">
+            <MudItem xs="12" sm="6">
+                <MudPaper Class="pa-3 info-tile" Outlined="true">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudAvatar Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small">
+                            <MudIcon Icon="@Icons.Material.Filled.WbTwilight" Size="Size.Small" />
+                        </MudAvatar>
+                        <MudStack Spacing="0" Class="flex-grow-1">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonSunrise</MudText>
+                            <MudText Typo="Typo.subtitle1" Color="Color.Warning">@FormatTime(DayInfo.Sunrise)</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudPaper Class="pa-3 info-tile" Outlined="true">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudAvatar Color="Color.Error" Variant="Variant.Outlined" Size="Size.Small">
+                            <MudIcon Icon="@Icons.Material.Filled.NightsStay" Size="Size.Small" />
+                        </MudAvatar>
+                        <MudStack Spacing="0" Class="flex-grow-1">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonSunset</MudText>
+                            <MudText Typo="Typo.subtitle1" Color="Color.Error">@FormatTime(DayInfo.Sunset)</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 moon-section" Elevation="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+            <MudIcon Icon="@MoonPhaseIcon" Color="Color.Info" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Color="Color.Info">@AppLabels.SunMoonMoonSection</MudText>
+        </MudStack>
+
+        <MudPaper Class="pa-3 mb-3 info-tile moon-phase-tile" Outlined="true">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
+                <AstronomyErrorBoundary SectionName="@AppLabels.AstronomySectionMoonPhaseChart">
+                    <MoonPhaseSvgView Phase="@DayInfo.MoonPhaseIndex"
+                                      AriaLabel="@MoonPhaseSvgAria" />
+                </AstronomyErrorBoundary>
+                <MudStack Spacing="1" Class="flex-grow-1 moon-phase-details">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonPhase</MudText>
+                    <MudText Typo="Typo.subtitle1" Color="Color.Info">@DayInfo.MoonPhaseName</MudText>
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mt-1">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonPhaseCycle</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Info">@MoonPhaseCyclePercent.ToString("F0")%</MudText>
+                    </MudStack>
+                    <MudProgressLinear Value="@MoonPhaseCyclePercent"
+                                       Min="0"
+                                       Max="100"
+                                       Color="Color.Info"
+                                       Size="Size.Medium"
+                                       Rounded="true" />
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+
+        <MudStack Spacing="1" Class="mb-3">
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <MudIcon Icon="@Icons.Material.Outlined.Brightness6" Color="Color.Tertiary" Size="Size.Small" />
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.SunMoonIllumination</MudText>
+                </MudStack>
+                <MudText Typo="Typo.subtitle1" Color="Color.Tertiary">@MoonIlluminationPercent.ToString("F1")%</MudText>
+            </MudStack>
+            <MudProgressLinear Value="@MoonIlluminationPercent"
+                               Min="0"
+                               Max="100"
+                               Color="Color.Tertiary"
+                               Size="Size.Medium"
+                               Rounded="true"
+                               Class="mt-1" />
+        </MudStack>
+
+        <MudGrid Spacing="2">
+            <MudItem xs="12" sm="6">
+                <MudPaper Class="pa-3 info-tile" Outlined="true">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudAvatar Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small">
+                            <MudIcon Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" />
+                        </MudAvatar>
+                        <MudStack Spacing="0" Class="flex-grow-1">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonRise</MudText>
+                            <MudText Typo="Typo.subtitle1" Color="@GetMoonRiseColor()">@FormatMoonRise(DayInfo)</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudPaper Class="pa-3 info-tile" Outlined="true">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudAvatar Color="Color.Secondary" Variant="Variant.Outlined" Size="Size.Small">
+                            <MudIcon Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" />
+                        </MudAvatar>
+                        <MudStack Spacing="0" Class="flex-grow-1">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.SunMoonSet</MudText>
+                            <MudText Typo="Typo.subtitle1" Color="@GetMoonSetColor()">@FormatMoonSet(DayInfo)</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (!string.IsNullOrWhiteSpace(_errorDetails))
+    {
+        <MudPaper Class="pa-4 astronomy-error-panel" Elevation="4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.subtitle1" Color="Color.Error">@AppLabels.OperationError</MudText>
+                <MudTextField T="string"
+                              Value="_errorDetails"
+                              Label="@AppLabels.ErrorDetailsLabel"
+                              Variant="Variant.Outlined"
+                              Lines="15"
+                              FullWidth="true"
+                              ReadOnly="true"
+                              Style="font-family: monospace; font-size: 0.75rem;" />
+            </MudStack>
+        </MudPaper>
+    }
+</MudStack>

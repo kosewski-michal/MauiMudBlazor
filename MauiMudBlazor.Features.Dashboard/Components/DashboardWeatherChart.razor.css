@@ -1,0 +1,29 @@
+.dashboard-weather-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--mud-default-borderradius);
+}
+
+.dashboard-weather-chart-inner {
+    min-width: 100%;
+    line-height: 0;
+}
+
+.dashboard-weather-chart-inner ::deep svg {
+    display: block;
+    height: auto;
+    min-height: 160px;
+    max-height: 220px;
+}
+
+@media (max-width: 600px) {
+    .dashboard-weather-chart-inner {
+        min-width: min(100%, 280px);
+    }
+
+    .dashboard-weather-chart-inner ::deep svg {
+        min-width: 100%;
+    }
+}

@@ -1,0 +1,32 @@
+@using MauiMudBlazor.Shared.Common
+<MudPaper Class="pa-3 mb-3 dev-wm-host" Elevation="1">
+    <DevWatermark Name="CalendarFilter" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.Center" Spacing="3">
+        <MudChip T="bool"
+                 Variant="@(_showEvents ? Variant.Filled : Variant.Outlined)"
+                 Color="@(_showEvents ? Color.Primary : Color.Default)"
+                 Icon="@Icons.Material.Filled.Event"
+                 OnClick="@(() => ToggleFilter(FilterType.Events))"
+                 Class="cursor-pointer calendar-filter-chip">
+            @AppLabels.CalendarEvents
+        </MudChip>
+
+        <MudChip T="bool"
+                 Variant="@(_showNotes ? Variant.Filled : Variant.Outlined)"
+                 Color="@(_showNotes ? Color.Secondary : Color.Default)"
+                 Icon="@Icons.Material.Outlined.StickyNote2"
+                 OnClick="@(() => ToggleFilter(FilterType.Notes))"
+                 Class="cursor-pointer calendar-filter-chip">
+            @AppLabels.CalendarNotes
+        </MudChip>
+
+        <MudChip T="bool"
+                 Variant="@(_showTodos ? Variant.Filled : Variant.Outlined)"
+                 Color="@(_showTodos ? Color.Tertiary : Color.Default)"
+                 Icon="@Icons.Material.Outlined.ChecklistRtl"
+                 OnClick="@(() => ToggleFilter(FilterType.Todos))"
+                 Class="cursor-pointer calendar-filter-chip">
+            @AppLabels.CalendarTodos
+        </MudChip>
+    </MudStack>
+</MudPaper>

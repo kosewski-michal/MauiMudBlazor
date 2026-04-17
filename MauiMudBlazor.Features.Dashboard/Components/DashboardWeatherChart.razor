@@ -1,0 +1,35 @@
+@using MauiMudBlazor.Features.Astronomy.Models
+
+@if (Section.WeatherForecast is null || !Section.WeatherAvailable)
+{
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="dev-wm-host">
+        <DevWatermark Name="DashboardWeatherChart" />@AppLabels.SunMoonWeatherUnavailable</MudText>
+}
+else
+{
+    <div class="dev-wm-host">
+    <DevWatermark Name="DashboardWeatherChart" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap" Class="mb-1">
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@Section.WeatherWindow.RangeLabel</MudText>
+    </MudStack>
+
+    <div class="dashboard-weather-chart-scroll" role="img" aria-label="@AppLabels.DashboardWeatherChartAria">
+        <div class="dashboard-weather-chart-inner">
+            @_svgMarkup
+        </div>
+    </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public DashboardDaySection Section { get; set; } = null!;
+
+    private MarkupString? _svgMarkup;
+
+    protected override void OnParametersSet()
+    {
+        var instanceId = Section.Date.ToString("yyyyMMdd");
+        var svg = DashboardWeatherChartBuilder.Build(Section.WeatherForecast, Section.WeatherWindow, instanceId);
+        _svgMarkup = string.IsNullOrEmpty(svg) ? null : new MarkupString(svg);
+    }
+}

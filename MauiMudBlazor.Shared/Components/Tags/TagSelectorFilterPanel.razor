@@ -1,0 +1,48 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Models
+<div class="tag-selector-filter-scroll dev-wm-host">
+    <DevWatermark Name="TagSelectorFilterPanel" />
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" Class="mb-3">
+        @foreach (var label in GetVisibleTags())
+        {
+            var isSelected = IsFilterTagSelected(label);
+            <MudChip T="bool"
+                     OnClick="@(_ => OnFilterTagToggle.InvokeAsync(new TagFilterToggle(label, !isSelected)))"
+                     Variant="@(isSelected ? Variant.Filled : Variant.Outlined)"
+                     Style="@(isSelected ? TagColors.GetChipStyle(label) : $"border-color: {TagColors.GetHexForTag(label)}; color: {TagColors.GetHexForTag(label)};")"
+                     Class="mr-2"
+                     data-testid="notes-filter-tag-chip"
+                     data-tag-name="@label">
+                @if (!string.IsNullOrEmpty(TagColors.GetIcon(label)))
+                {
+                    <MudIcon Icon="@TagColors.GetIcon(label)" Size="Size.Small" Class="mr-1"/>
+                }
+                @label
+            </MudChip>
+        }
+    </MudStack>
+
+    @if (CustomTagLabels.Count > 0)
+    {
+        <MudText Typo="Typo.caption" Class="mb-1" Color="Color.Secondary">@AppLabels.TagCustomTags</MudText>
+        <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+            @foreach (var ct in CustomTagLabels)
+            {
+                var isSelected = IsFilterTagSelected(ct);
+                <MudChip T="bool"
+                         OnClick="@(_ => OnFilterTagToggle.InvokeAsync(new TagFilterToggle(ct, !isSelected)))"
+                         Variant="@(isSelected ? Variant.Filled : Variant.Outlined)"
+                         Style="@(isSelected ? TagColors.GetChipStyle(ct) : $"border-color: {TagColors.GetHexForTag(ct)}; color: {TagColors.GetHexForTag(ct)};")"
+                         Class="mr-2"
+                         data-testid="notes-filter-tag-chip"
+                         data-tag-name="@ct">
+                    @if (!string.IsNullOrEmpty(TagColors.GetIcon(ct)))
+                    {
+                        <MudIcon Icon="@TagColors.GetIcon(ct)" Size="Size.Small" Class="mr-1"/>
+                    }
+                    @ct
+                </MudChip>
+            }
+        </MudStack>
+    }
+</div>

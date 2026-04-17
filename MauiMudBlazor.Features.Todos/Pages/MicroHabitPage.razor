@@ -1,0 +1,74 @@
+@page "/micro-habits"
+@using MauiMudBlazor.Features.Todos.Components
+@using MauiMudBlazor.Features.Todos.Components.Filtering
+@using MauiMudBlazor.Features.Todos.Components.Table
+@using MauiMudBlazor.Shared.Common
+
+<div class="dev-wm-host">
+    <DevWatermark Name="MicroHabitPage" />
+    <MicroHabitHeader OnAddHabit="@(() => OpenDialog(null))"/>
+</div>
+
+<TodoFilter FilterTags="_filterTags"
+            @bind-SearchString="_searchString"
+            SortField="@_sortField"
+            SortFieldChanged="@OnSortFieldChanged"
+            SortDescending="@_sortDescending"
+            SortDescendingChanged="@OnSortDescendingChanged"
+            ShowManualOrder="true"
+            ShowCreatedAtSort="false"
+            OnFilterTagsChanged="OnFilterTagsChanged"
+            OnClearTagFilter="ClearTagFilter"
+            SearchPlaceholder="@AppLabels.MicroHabitSearchPlaceholder"
+            FilterLabel="@AppLabels.TodoFilterByTags"
+            ClearLabel="@AppLabels.TodoClearFilter"/>
+
+<MudStack Row="true"
+          Wrap="Wrap.Wrap"
+          Spacing="2"
+          AlignItems="AlignItems.Center"
+          Class="mb-2 px-1 micro-habit-renewal-legend"
+          data-testid="micro-habit-renewal-legend">
+    <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.MicroHabitRenewalLegendTitle</MudText>
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+        <MudIcon Icon="@Icons.Material.Filled.EventRepeat" Size="Size.Small" Color="Color.Info"/>
+        <MudText Typo="Typo.caption">@AppLabels.MicroHabitRenewalDaily</MudText>
+    </MudStack>
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+        <MudIcon Icon="@Icons.Material.Filled.EventRepeat" Size="Size.Small" Color="Color.Info"/>
+        <MudText Typo="Typo.caption" Class="micro-habit-renewal-n">N</MudText>
+        <MudText Typo="Typo.caption">@AppLabels.MicroHabitRenewalLegendMulti</MudText>
+    </MudStack>
+</MudStack>
+
+<div data-testid="micro-habit-pending-section">
+<MudText Typo="Typo.h6" Class="mt-2 mb-2">
+    @AppLabels.MicroHabitPending (@OrderedPending.Count())
+</MudText>
+<MicroHabitTable Items="OrderedPending"
+                 NoRecordsMessage="@AppLabels.MicroHabitNoPending"
+                 ShowReorder="ShowReorder"
+                 RowFilter="RowFilter"
+                 OnDoneChanged="HandleDoneChanged"
+                 OnEdit="HandleEdit"
+                 OnDelete="HandleDelete"
+                 OnMoveUp="HandlePendingMoveUp"
+                 OnMoveDown="HandlePendingMoveDown"/>
+</div>
+
+<MudDivider Class="my-4"/>
+
+<div data-testid="micro-habit-completed-section">
+<MudText Typo="Typo.h6" Class="mb-2">
+    @AppLabels.MicroHabitCompleted (@OrderedCompleted.Count())
+</MudText>
+<MicroHabitTable Items="OrderedCompleted"
+                 NoRecordsMessage="@AppLabels.MicroHabitNoCompleted"
+                 ShowReorder="ShowReorder"
+                 RowFilter="RowFilter"
+                 OnDoneChanged="HandleDoneChanged"
+                 OnEdit="HandleEdit"
+                 OnDelete="HandleDelete"
+                 OnMoveUp="HandleCompletedMoveUp"
+                 OnMoveDown="HandleCompletedMoveDown"/>
+</div>

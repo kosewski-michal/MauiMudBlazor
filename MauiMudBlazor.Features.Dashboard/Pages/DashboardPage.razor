@@ -1,0 +1,53 @@
+@page "/dashboard"
+
+<MudStack Spacing="3" Class="pa-4 dashboard-page dev-wm-host">
+    <DevWatermark Name="DashboardPage" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="app-page-header">
+        <MudAvatar Color="Color.Primary" Size="Size.Small" Variant="Variant.Filled">
+            <MudIcon Icon="@Icons.Material.Filled.Dashboard" Size="Size.Small" />
+        </MudAvatar>
+        <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.DashboardTitle</MudText>
+    </MudStack>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+    else if (_viewModel is not null)
+    {
+        <DashboardCelebrationOverlay @ref="_celebrationOverlay" />
+
+        <MudGrid Spacing="3">
+            <MudItem xs="12">
+                <TodayAccomplishmentsCard Accomplishments="_viewModel.TodayAccomplishments" />
+            </MudItem>
+            <MudItem xs="12">
+                <DaySectionCard Section="_viewModel.Today" />
+            </MudItem>
+            <MudItem xs="12">
+                <DaySectionCard Section="_viewModel.Tomorrow" />
+            </MudItem>
+        </MudGrid>
+
+        <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" Class="mt-2">
+            <MudButton Variant="Variant.Text"
+                     Color="Color.Primary"
+                     StartIcon="@Icons.Material.Outlined.Today"
+                     OnClick="@(() => NavigateTo("daily-plan"))">
+                @AppLabels.DashboardLinkDailyPlan
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                     Color="Color.Primary"
+                     StartIcon="@Icons.Material.Outlined.ChecklistRtl"
+                     OnClick="@(() => NavigateTo("todo"))">
+                @AppLabels.Todo
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                     Color="Color.Primary"
+                     StartIcon="@Icons.Material.Outlined.Repeat"
+                     OnClick="@(() => NavigateTo("micro-habits"))">
+                @AppLabels.DashboardLinkMicroHabits
+            </MudButton>
+        </MudStack>
+    }
+</MudStack>

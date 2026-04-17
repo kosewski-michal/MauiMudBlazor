@@ -1,0 +1,38 @@
+@page "/notes/deleted"
+@using MauiMudBlazor.Features.Notes.Components
+@using MauiMudBlazor.Shared.Common
+
+<MudText Typo="Typo.h5"
+         Class="mb-4 dev-wm-host"
+         data-testid="deleted-notes-page">
+    <DevWatermark Name="DeletedNotesPage" />@AppLabels.DeletedNotesTitle</MudText>
+
+@if (_isLoading)
+{
+    <MudProgressCircular Color="Color.Primary" Class="d-flex justify-center"/>
+}
+else if (_deletedNotes.Any())
+{
+    <MudStack Spacing="2">
+        @foreach (var note in _deletedNotes)
+        {
+            <NoteCard Note="@note"
+                      IsExpanded="IsNoteExpanded(note.Id)"
+                      OnToggleExpanded="@(() => ToggleNoteExpanded(note.Id))"
+                      OnEdit="@(() => OpenNoteDialog(note))"
+                      OnDelete="@(() => ConfirmPermanentlyDeleteNoteAsync(note))"
+                      ShowRestoreButton="true"
+                      OnRestore="@(() => RestoreNoteAsync(note))"/>
+        }
+    </MudStack>
+}
+else
+{
+    <MudText Typo="Typo.body1"
+             Color="Color.Secondary"
+             Align="Align.Center"
+             Class="py-4"
+             Style="opacity: 0.6;">
+        @AppLabels.DeletedNotesEmpty
+    </MudText>
+}

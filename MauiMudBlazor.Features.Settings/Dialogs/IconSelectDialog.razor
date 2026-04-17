@@ -1,0 +1,39 @@
+@using MauiMudBlazor.Shared.Services
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.List" Class="mr-3 mb-n1"/>
+            Wybierz ikonę
+        </MudText>
+    </TitleContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@AppLabels.DialogCancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit">@AppLabels.DialogSave</MudButton>
+    </DialogActions>
+    <DialogContent>
+        <div class="dev-wm-host">
+        <DevWatermark Name="IconSelectDialog" />
+        <MudAutocomplete T="string"
+                         Label="@AppLabels.ChooseIcon"
+                         @bind-Value="_selectedIcon"
+                         SearchFunc="@SearchIcons"
+                         AdornmentIcon="@IconHelper.GetIcon(_selectedIcon)"
+                         AdornmentColor="Color.Primary"
+                         Variant="Variant.Outlined"
+                         Clearable="true"
+                         MaxItems="100"
+                         CoerceText="true"
+                         CoerceValue="true"
+                         ResetValueOnEmptyText="true"
+                         Placeholder="@AppLabels.ChooseIconPlaceholder"
+                         Class="mb-4">
+            <ItemTemplate Context="name">
+                <div class="d-flex align-center">
+                    <MudIcon Icon="@IconHelper.GetIcon(name)" Class="mr-3" Size="Size.Small"/>
+                    <MudText>@name</MudText>
+                </div>
+            </ItemTemplate>
+        </MudAutocomplete>
+        </div>
+    </DialogContent>
+</MudDialog>

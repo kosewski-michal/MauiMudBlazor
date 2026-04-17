@@ -1,0 +1,101 @@
+@using MauiMudBlazor.Data.Entities
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="w-100 calendar-event-dialog-header">
+            <MudTooltip Text="@AppLabels.DialogCancel">
+                <MudIconButton Icon="@Icons.Material.Filled.Close"
+                               Style="margin-left: -0.5rem"
+                               OnClick="Cancel"
+                               aria-label="@AppLabels.DialogCancel"/>
+            </MudTooltip>
+            <MudText Typo="Typo.h6" Class="calendar-event-dialog-title">
+                @(_viewModel.EditingId.HasValue ? AppLabels.MicroHabitEdit : AppLabels.MicroHabitNew)
+            </MudText>
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Class="calendar-event-dialog-save"
+                       data-testid="micro-habit-dialog-save"
+                       OnClick="SubmitAsync">@AppLabels.DialogSave</MudButton>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form">
+        <MudStack Spacing="3" Class="dev-wm-host">
+            <DevWatermark Name="MicroHabitDialog" />
+
+            <MudTextField T="string"
+                          Value="@_viewModel.TaskName"
+                          ValueChanged="OnTaskNameChanged"
+                          Label="@AppLabels.MicroHabitName"
+                          Variant="Variant.Outlined"
+                          Required="true"
+                          RequiredError="@AppLabels.MicroHabitNameRequiredError"
+                          Immediate="true"
+                          FullWidth="true"
+                          AutoFocus="true"/>
+
+            <MudSelect @bind-Value="_viewModel.Priority"
+                       Label="@AppLabels.TodoPriority"
+                       Variant="Variant.Outlined">
+                <MudSelectItem Value="TodoPriority.Low">
+                    <div class="d-flex align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.ArrowDownward" Color="Color.Success" Size="Size.Small" Class="mr-2"/> @AppLabels.PriorityLow
+                    </div>
+                </MudSelectItem>
+                <MudSelectItem Value="TodoPriority.Medium">
+                    <div class="d-flex align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.Remove" Color="Color.Warning" Size="Size.Small" Class="mr-2"/> @AppLabels.PriorityMedium
+                    </div>
+                </MudSelectItem>
+                <MudSelectItem Value="TodoPriority.High">
+                    <div class="d-flex align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.ArrowUpward" Color="Color.Error" Size="Size.Small" Class="mr-2"/> @AppLabels.PriorityHigh
+                    </div>
+                </MudSelectItem>
+            </MudSelect>
+
+            <MudSelect @bind-Value="_viewModel.RenewalIntervalDays"
+                       Label="@AppLabels.MicroHabitRenewalInterval"
+                       Variant="Variant.Outlined">
+                <MudSelectItem Value="1">@AppLabels.MicroHabitRenewalDaily</MudSelectItem>
+                <MudSelectItem Value="2">@string.Format(AppLabels.MicroHabitRenewalEveryNDays, 2)</MudSelectItem>
+                <MudSelectItem Value="3">@string.Format(AppLabels.MicroHabitRenewalEveryNDays, 3)</MudSelectItem>
+                <MudSelectItem Value="7">@string.Format(AppLabels.MicroHabitRenewalEveryNDays, 7)</MudSelectItem>
+                <MudSelectItem Value="14">@string.Format(AppLabels.MicroHabitRenewalEveryNDays, 14)</MudSelectItem>
+            </MudSelect>
+
+            <MudNumericField @bind-Value="_viewModel.RenewalIntervalDays"
+                             Label="@AppLabels.MicroHabitRenewalCustomDays"
+                             Variant="Variant.Outlined"
+                             Min="1"
+                             Max="365"
+                             Immediate="true"/>
+
+            <MudStack Row="true" Spacing="2">
+                <MudTimePicker @bind-Time="_viewModel.TimeWindowStart"
+                               Label="@AppLabels.MicroHabitTimeFrom"
+                               Variant="Variant.Outlined"
+                               Clearable="true"
+                               Style="flex:1;"/>
+                <MudTimePicker @bind-Time="_viewModel.TimeWindowEnd"
+                               Label="@AppLabels.MicroHabitTimeTo"
+                               Variant="Variant.Outlined"
+                               Clearable="true"
+                               Style="flex:1;"/>
+            </MudStack>
+
+            @if (_viewModel.EditingId.HasValue)
+            {
+                <MudCheckBox @bind-Value="_viewModel.IsDone"
+                             Color="Color.Success"
+                             Label="@AppLabels.MicroHabitDone"/>
+            }
+
+            <TagComposer @bind-Tags="_viewModel.Tags" @ref="_tagComposer"/>
+
+        </MudStack>
+        </MudForm>
+    </DialogContent>
+</MudDialog>

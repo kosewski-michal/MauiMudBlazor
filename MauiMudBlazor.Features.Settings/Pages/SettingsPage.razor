@@ -1,0 +1,255 @@
+@page "/settings"
+@using MauiMudBlazor.Services
+@using MauiMudBlazor.Shared.Common
+@using Microsoft.AspNetCore.Components.Forms
+
+<MudText Typo="Typo.h5" Class="app-page-title dev-wm-host">
+    <DevWatermark Name="SettingsPage" />
+    @AppLabels.SettingsTitle
+</MudText>
+
+<MudDivider Class="my-3"/>
+
+<MudStack Spacing="3">
+    @if (PlatformCapabilities.SupportsAudio)
+    {
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body1">@AppLabels.SettingsSounds</MudText>
+                <MudSwitch @bind-Value="_soundEnabled"
+                           @bind-Value:after="OnSoundEnabledChanged"
+                           Color="Color.Primary" />
+            </MudStack>
+        </MudPaper>
+    }
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body1">@AppLabels.SettingsDevMode</MudText>
+                <MudSwitch @bind-Value="_isDevMode"
+                           @bind-Value:after="OnIsDevModeChanged"
+                           Color="Color.Primary"/>
+            </MudStack>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@AppLabels.SettingsDevModeDescription</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body1">@AppLabels.SettingsLanguage</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@AppLabels.SettingsLanguageDescription</MudText>
+            <MudSelect T="AppUiLanguage"
+                       @bind-Value="_uiLanguage"
+                       @bind-Value:after="OnUiLanguageChanged"
+                       Variant="Variant.Outlined"
+                       Dense="true"
+                       data-testid="settings-language">
+                <MudSelectItem Value="AppUiLanguage.Polish">@AppLabels.SettingsLanguagePolish</MudSelectItem>
+                <MudSelectItem Value="AppUiLanguage.English">@AppLabels.SettingsLanguageEnglish</MudSelectItem>
+            </MudSelect>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body1">@AppLabels.SettingsDefaultNotificationHour</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@AppLabels.SettingsDefaultNotificationHourDescription</MudText>
+            <MudTimePicker @bind-Time="_defaultNotificationTime"
+                           @bind-Time:after="OnDefaultNotificationTimeChanged"
+                           Variant="Variant.Outlined"
+                           Editable="true"
+                           AmPm="false"
+                           AdornmentIcon="@Icons.Material.Outlined.Notifications"
+                           Class="mud-width-full" />
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body1">@AppLabels.SettingsAdvanceNotificationHour</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@AppLabels.SettingsAdvanceNotificationHourDescription</MudText>
+            <MudTimePicker @bind-Time="_advanceNotificationTime"
+                           @bind-Time:after="OnAdvanceNotificationTimeChanged"
+                           Variant="Variant.Outlined"
+                           Editable="true"
+                           AmPm="false"
+                           AdornmentIcon="@Icons.Material.Outlined.Schedule"
+                           Class="mud-width-full" />
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@AppLabels.SettingsLocationSection</MudText>
+            <MudText Typo="Typo.body2">@AppLabels.SettingsLocationDescription</MudText>
+
+            <MudAutocomplete T="PolandCityEntry"
+                             Label="@AppLabels.SettingsLocationCitySearch"
+                             Value="_selectedCity"
+                             ValueChanged="OnCitySelected"
+                             SearchFunc="PolandGpsCatalog.SearchCitiesAsync"
+                             ToStringFunc="CityToString"
+                             Variant="Variant.Outlined"
+                             Clearable="true"
+                             ResetValueOnEmptyText="true"
+                             AdornmentIcon="@Icons.Material.Outlined.LocationCity"
+                             MaxItems="25" />
+
+            <MudTextField @bind-Value="_cityName"
+                          Label="@AppLabels.SettingsLocationCityName"
+                          Variant="Variant.Outlined"
+                          AdornmentIcon="@Icons.Material.Outlined.Place" />
+
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6">
+                    <MudNumericField @bind-Value="_latitude"
+                                     Label="@AppLabels.SettingsLocationLatitude"
+                                     Variant="Variant.Outlined"
+                                     Min="-90"
+                                     Max="90"
+                                     Format="F4" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField @bind-Value="_longitude"
+                                     Label="@AppLabels.SettingsLocationLongitude"
+                                     Variant="Variant.Outlined"
+                                     Min="-180"
+                                     Max="180"
+                                     Format="F4" />
+                </MudItem>
+            </MudGrid>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Save"
+                       OnClick="SaveLocation">
+                @AppLabels.SettingsLocationSave
+            </MudButton>
+
+            @if (!string.IsNullOrEmpty(_locationMessage))
+            {
+                <MudAlert Severity="@_locationSeverity" Dense="true">@_locationMessage</MudAlert>
+            }
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@AppLabels.SettingsExportImportData</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">@AppLabels.SettingsExportImportDataDescription</MudText>
+            <MudStack Row="false" Spacing="2" AlignItems="AlignItems.Start">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Download"
+                           OnClick="ExportData">
+                    @AppLabels.SettingsExport
+                </MudButton>
+                <InputFile OnChange="ImportData" accept=".json"/>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@AppLabels.SettingsExportImportSettings</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">@AppLabels.SettingsExportImportSettingsDescription</MudText>
+            <MudStack Row="false" Spacing="2" AlignItems="AlignItems.Start">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Download"
+                           OnClick="ExportSettings">
+                    @AppLabels.SettingsExport
+                </MudButton>
+                <InputFile OnChange="ImportSettings" accept=".json"/>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@AppLabels.SettingsClearMapData</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">@AppLabels.SettingsClearMapDataDescription</MudText>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Error"
+                       StartIcon="@Icons.Material.Filled.DeleteForever"
+                       OnClick="ClearMapDataAsync"
+                       Disabled="_mapClearBusy"
+                       data-testid="settings-clear-map-data">
+                @AppLabels.SettingsClearMapDataButton
+            </MudButton>
+            @if (!string.IsNullOrEmpty(_mapClearMessage))
+            {
+                <MudAlert Severity="@_mapClearSeverity" Dense="true">@_mapClearMessage</MudAlert>
+            }
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@AppLabels.SettingsExportDatabase</MudText>
+            <MudText Typo="Typo.body2" Class="mb-2">@AppLabels.SettingsExportDatabaseDescription</MudText>
+            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Download"
+                           OnClick="ExportDatabase">
+                    @AppLabels.SettingsExport
+                </MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@AppLabels.SettingsAppVersion</MudText>
+            <MudText Typo="Typo.body1" Class="mud-text-secondary" data-testid="settings-app-version">@_appVersion</MudText>
+        </MudStack>
+    </MudPaper>
+
+    @if (PlatformCapabilities.SupportsLocalNotifications)
+    {
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h6">@AppLabels.SettingsNotificationTestTitle</MudText>
+                <MudText Typo="Typo.body2">
+                    @AppLabels.SettingsNotificationTestDescription
+                </MudText>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.NotificationsActive"
+                           OnClick="SendTestNotificationAsync"
+                           Disabled="_testNotificationBusy"
+                           FullWidth="true">
+                    @if (_testNotificationBusy)
+                    {
+                        <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                        <MudText Class="ms-2">@AppLabels.SettingsNotificationTestSending</MudText>
+                    }
+                    else
+                    {
+                        <MudText>@AppLabels.SettingsNotificationTestSend</MudText>
+                    }
+                </MudButton>
+                @if (!string.IsNullOrEmpty(_testNotificationMessage))
+                {
+                    <MudAlert Severity="@_testNotificationSeverity" Dense="true">@_testNotificationMessage</MudAlert>
+                }
+            </MudStack>
+        </MudPaper>
+    }
+
+    @if (!string.IsNullOrEmpty(_importMessage))
+    {
+        <MudAlert Severity="@_importSeverity" Class="mt-2">
+            @_importMessage
+        </MudAlert>
+    }
+
+    @if (!string.IsNullOrEmpty(_exportMessage))
+    {
+        <MudAlert Severity="@_exportSeverity" Class="mt-2">
+            @_exportMessage
+        </MudAlert>
+    }
+</MudStack>

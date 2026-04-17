@@ -1,0 +1,9 @@
+@namespace MauiMudBlazor.Shared.Layout
+@using MauiMudBlazor.Features.Astronomy.Components
+@using MauiMudBlazor.Shared.Common
+@inherits LayoutComponentBase
+@layout MainLayout
+
+<AstronomyErrorBoundary SectionName="@AppLabels.AstronomySectionPage">
+    @Body
+</AstronomyErrorBoundary>

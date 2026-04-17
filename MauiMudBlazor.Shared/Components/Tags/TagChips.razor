@@ -1,0 +1,35 @@
+@if (Tags is { Count: > 0 })
+{
+    <MudStack Row="true"
+              Spacing="@Spacing"
+              AlignItems="AlignItems.Center"
+              Wrap="Wrap.Wrap"
+              Class="@($"{StackClass} dev-wm-host")"
+              Style="@StackStyle">
+        <DevWatermark Name="TagChips" />
+        @foreach (var tag in Tags)
+        {
+            @if (Closable)
+            {
+                <MudChip T="string"
+                         Value="@tag"
+                         Text="@tag"
+                         Icon="@TagColors.GetIcon(tag)"
+                         Size="@Size"
+                         Variant="Variant.Filled"
+                         Style="@TagColors.GetChipStyle(tag)"
+                         OnClose="@(async () => await OnChipClose.InvokeAsync(tag))"/>
+            }
+            else
+            {
+                <MudChip T="string"
+                         Value="@tag"
+                         Text="@tag"
+                         Icon="@TagColors.GetIcon(tag)"
+                         Size="@Size"
+                         Variant="Variant.Filled"
+                         Style="@TagColors.GetChipStyle(tag)"/>
+            }
+        }
+    </MudStack>
+}

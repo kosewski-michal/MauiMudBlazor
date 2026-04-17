@@ -1,0 +1,47 @@
+<MudPaper Class="pa-4 dev-wm-host" Elevation="2">
+    <DevWatermark Name="TodayAccomplishmentsCard" />
+    <MudStack Spacing="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+            <MudText Typo="Typo.h5">@AppLabels.DashboardAccomplishmentsTitle</MudText>
+            @if (!Accomplishments.IsEmpty)
+            {
+                <MudChip T="string" Color="Color.Success" Size="Size.Small" Variant="Variant.Filled">
+                    @string.Format(AppLabels.DashboardAccomplishmentsCount, Accomplishments.TotalCount)
+                </MudChip>
+            }
+        </MudStack>
+
+        @if (Accomplishments.IsEmpty)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.DashboardAccomplishmentsEmpty</MudText>
+        }
+        else
+        {
+            @if (Accomplishments.Todos.Count > 0)
+            {
+                <AccomplishmentGroup Title="@AppLabels.DashboardAccomplishmentsTodos"
+                                    Icon="@Icons.Material.Filled.CheckCircle"
+                                    Color="Color.Success"
+                                    Items="Accomplishments.Todos" />
+            }
+            @if (Accomplishments.MicroHabits.Count > 0)
+            {
+                <AccomplishmentGroup Title="@AppLabels.DashboardAccomplishmentsMicroHabits"
+                                    Icon="@Icons.Material.Filled.Repeat"
+                                    Color="Color.Info"
+                                    Items="Accomplishments.MicroHabits" />
+            }
+            @if (Accomplishments.Events.Count > 0)
+            {
+                <AccomplishmentGroup Title="@AppLabels.DashboardAccomplishmentsEvents"
+                                    Icon="@Icons.Material.Filled.Event"
+                                    Color="Color.Primary"
+                                    Items="Accomplishments.Events" />
+            }
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public DashboardTodayAccomplishments Accomplishments { get; set; } = null!;
+}

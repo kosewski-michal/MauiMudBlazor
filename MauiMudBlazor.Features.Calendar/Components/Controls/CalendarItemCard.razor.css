@@ -1,0 +1,83 @@
+.item-card {
+    position: relative;
+    cursor: pointer;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    transition: filter 0.15s ease;
+}
+
+/* Wymusza kursor łapki na wszystkich elementach wewnątrz karty,
+   w tym na elementach tekstowych (p, span), które domyślnie mają cursor:text */
+.item-card * {
+    cursor: pointer;
+}
+
+.item-card:hover {
+    filter: brightness(0.88);
+}
+
+/* Dodatkowe zaokrąglenie dla kart z kolorowym tłem tagów */
+.item-card-colored {
+    border-radius: 12px;
+}
+
+/* Ikona wiodąca (notatka, zadanie) */
+.item-card-icon {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 2px;
+    font-size: 1.25rem;
+}
+
+/* Kontener treści — pozwala na zawijanie i zajmuje pozostałą przestrzeń */
+.item-card-content {
+    flex: 1 1 0;
+    min-width: 0;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.item-card-with-actions .item-card-content {
+    padding-right: 84px;
+}
+
+.item-card-actions {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.item-card-title {
+    font-weight: 600;
+    font-size: 1rem;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+.item-card-expand-btn {
+    align-self: center;
+    display: flex;
+    justify-content: center;
+}
+
+.item-card-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.2;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+}
+
+.item-card-content .mud-typography {
+    margin-bottom: 0 !important;
+}
+
+.item-card-content .mud-typography-body2 {
+    margin-bottom: 0 !important;
+}

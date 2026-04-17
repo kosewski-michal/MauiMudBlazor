@@ -1,0 +1,81 @@
+<MudPaper Class="pa-4 dev-wm-host" Elevation="2">
+    <DevWatermark Name="DaySectionCard" />
+    <MudStack Spacing="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+            <MudText Typo="Typo.h5">@Section.HeaderText</MudText>
+            @if (!string.IsNullOrEmpty(Section.RelativeLabel))
+            {
+                <MudChip T="string" Color="Color.Primary" Size="Size.Small" Variant="Variant.Filled">
+                    @Section.RelativeLabel
+                </MudChip>
+            }
+        </MudStack>
+
+        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@AppLabels.SunMoonWeatherSection</MudText>
+        <DashboardWeatherChart Section="Section" />
+
+        <MudDivider Class="my-2" />
+
+        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@AppLabels.DashboardAgendaTitle</MudText>
+        @if (Section.AgendaItems.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@AppLabels.DashboardAgendaEmpty</MudText>
+        }
+        else
+        {
+            <MudList T="string" Dense="true">
+                @foreach (var item in Section.AgendaItems)
+                {
+                    <MudListItem>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Style="width: 100%;">
+                            <MudText Typo="Typo.caption"
+                                     Class="dashboard-time-col"
+                                     Color="@(item.IsOverdue ? Color.Error : Color.Secondary)">
+                                @item.TimeLabel
+                            </MudText>
+                            <MudIcon Icon="@GetItemIcon(item)"
+                                     Size="Size.Small"
+                                     Color="@GetItemColor(item)" />
+                            <MudText Typo="Typo.body2" Style="flex: 1;">@item.Title</MudText>
+                            @if (item.Priority is { } p && item.Kind == DashboardAgendaItemKind.Todo)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@GetPriorityColor(p)">
+                                    @GetPriorityLabel(p)
+                                </MudChip>
+                            }
+                        </MudStack>
+                    </MudListItem>
+                }
+            </MudList>
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public DashboardDaySection Section { get; set; } = null!;
+
+    private static string GetItemIcon(DashboardAgendaItem item) =>
+        item.Kind == DashboardAgendaItemKind.Event
+            ? Icons.Material.Outlined.Event
+            : Icons.Material.Outlined.CheckCircleOutline;
+
+    private static Color GetItemColor(DashboardAgendaItem item) =>
+        item.IsOverdue ? Color.Error :
+        item.Kind == DashboardAgendaItemKind.Event ? Color.Primary : Color.Success;
+
+    private static Color GetPriorityColor(TodoPriority priority) =>
+        priority switch
+        {
+            TodoPriority.High => Color.Error,
+            TodoPriority.Low => Color.Default,
+            _ => Color.Warning
+        };
+
+    private static string GetPriorityLabel(TodoPriority priority) =>
+        priority switch
+        {
+            TodoPriority.High => AppLabels.TodoPriorityHigh,
+            TodoPriority.Low => AppLabels.TodoPriorityLow,
+            _ => AppLabels.TodoPriorityMedium
+        };
+}

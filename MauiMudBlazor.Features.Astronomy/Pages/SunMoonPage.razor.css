@@ -1,0 +1,34 @@
+@media (max-width: 600px) {
+    .sun-moon-page.pa-4 {
+        padding: 12px !important;
+    }
+
+    .sun-moon-page .sun-moon-page-title .app-page-title {
+        font-size: 1.1rem;
+    }
+}
+
+.sun-moon-page .sun-section {
+    background: linear-gradient(135deg, rgba(var(--mud-palette-warning-rgb), 0.12) 0%, transparent 55%);
+}
+
+.sun-moon-page .moon-section {
+    background: linear-gradient(135deg, rgba(var(--mud-palette-info-rgb), 0.12) 0%, transparent 55%);
+}
+
+.sun-moon-page .weather-section {
+    background: linear-gradient(135deg, rgba(var(--mud-palette-primary-rgb), 0.12) 0%, transparent 55%);
+}
+
+.sun-moon-page .name-days-section {
+    background: linear-gradient(135deg, rgba(var(--mud-palette-success-rgb), 0.12) 0%, transparent 55%);
+}
+
+.sun-moon-page .info-tile {
+    border-radius: var(--mud-default-borderradius);
+}
+
+.sun-moon-page .moon-phase-details {
+    min-width: 12rem;
+}
+

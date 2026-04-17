@@ -1,0 +1,4 @@
+.tag-selector-filter-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+}

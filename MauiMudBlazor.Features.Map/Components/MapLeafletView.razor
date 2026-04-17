@@ -1,0 +1,140 @@
+@namespace MauiMudBlazor.Features.Map.Components
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Shared.Common
+@implements IAsyncDisposable
+
+<div class="map-canvas-wrap dev-wm-host">
+    <DevWatermark Name="MapLeafletView" />
+    <div class="map-layer-toggle">
+        <MudButton Size="Size.Small" Variant="@(_baseLayer == "sat" ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Default" OnClick="@(() => SetBaseLayerAsync("sat"))">
+            @AppLabels.MapLayerSatellite
+        </MudButton>
+        <MudButton Size="Size.Small" Variant="@(_baseLayer == "streets" ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Default" OnClick="@(() => SetBaseLayerAsync("streets"))">
+            @AppLabels.MapLayerStreets
+        </MudButton>
+    </div>
+    <div id="@_containerId" class="map-canvas"></div>
+</div>
+
+@code {
+    [Parameter] public double CenterLat { get; set; } = MapDefaults.CenterLat;
+    [Parameter] public double CenterLon { get; set; } = MapDefaults.CenterLon;
+    [Parameter] public int Zoom { get; set; } = 10;
+    [Parameter] public EventCallback<Guid> MarkerClicked { get; set; }
+
+    [Parameter] public EventCallback<Guid> MarkerDetailsClicked { get; set; }
+
+    [Parameter] public EventCallback<MapGeoPoint> MapClicked { get; set; }
+
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+
+    private readonly string _containerId = $"map-{Guid.NewGuid():N}";
+    private DotNetObjectReference<MapLeafletView>? _dotNetRef;
+    private string _baseLayer = "sat";
+    private bool _initialized;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_initialized)
+            await EnsureReadyAsync();
+    }
+
+    private async Task<bool> EnsureReadyAsync()
+    {
+        if (_initialized) return true;
+        _dotNetRef ??= DotNetObjectReference.Create(this);
+        await JsRuntime.InvokeVoidAsync("mapInterop.init", _containerId, _dotNetRef, CenterLat, CenterLon, Zoom);
+        _initialized = true;
+        return true;
+    }
+
+    public async Task SetMarkersAsync(IReadOnlyList<MapMarkerDto> markers)
+    {
+        if (!await EnsureReadyAsync()) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.setMarkers", markers, AppLabels.MapPlaceDetails);
+    }
+
+    public async Task FocusAsync(Guid placeId, double lat, double lon, int? zoom = null)
+    {
+        if (!await EnsureReadyAsync()) return;
+        await JsRuntime.InvokeAsync<string>("mapInterop.focusPlace", placeId.ToString(), zoom ?? 14, lat, lon);
+    }
+
+    public async Task FitToMarkersAsync()
+    {
+        if (!await EnsureReadyAsync()) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.fitToMarkers");
+    }
+
+    public async Task DrawRouteAsync(IReadOnlyList<MapGeoPoint> points, bool isFallback)
+    {
+        if (!_initialized) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.drawRoute", points, isFallback);
+    }
+
+    public async Task FitToRouteAsync()
+    {
+        if (!_initialized) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.fitToRoute");
+    }
+
+    public async Task ClearRouteAsync()
+    {
+        if (!_initialized) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.clearRoute");
+    }
+
+    public async Task SetPickPointAsync(double lat, double lon)
+    {
+        if (!_initialized) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.setPickPoint", lat, lon);
+    }
+
+    public async Task ClearPickPointAsync()
+    {
+        if (!_initialized) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.clearPickPoint");
+    }
+
+    public async Task InvalidateSizeAsync()
+    {
+        if (!await EnsureReadyAsync()) return;
+        await JsRuntime.InvokeVoidAsync("mapInterop.invalidateSize");
+    }
+
+    private async Task SetBaseLayerAsync(string layer)
+    {
+        _baseLayer = layer;
+        if (_initialized)
+            await JsRuntime.InvokeVoidAsync("mapInterop.setBaseLayer", layer);
+    }
+
+    [JSInvokable]
+    public async Task OnMarkerClicked(string id)
+    {
+        if (Guid.TryParse(id, out var placeId))
+            await MarkerClicked.InvokeAsync(placeId);
+    }
+
+    [JSInvokable]
+    public async Task OnMarkerDetailsClicked(string id)
+    {
+        if (Guid.TryParse(id, out var placeId))
+            await MarkerDetailsClicked.InvokeAsync(placeId);
+    }
+
+    [JSInvokable]
+    public async Task OnMapClicked(double lat, double lon)
+    {
+        await MapClicked.InvokeAsync(new MapGeoPoint { Lat = lat, Lon = lon });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_initialized)
+            await JsRuntime.InvokeVoidAsync("mapInterop.dispose");
+        _dotNetRef?.Dispose();
+    }
+}

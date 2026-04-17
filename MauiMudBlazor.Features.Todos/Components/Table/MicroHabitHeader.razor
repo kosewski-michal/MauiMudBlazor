@@ -1,0 +1,27 @@
+@using MauiMudBlazor.Shared.Common
+
+<MudStack Row="true"
+          AlignItems="AlignItems.Center"
+          Justify="Justify.SpaceBetween"
+          Spacing="2"
+          Class="app-page-header todo-header micro-habit-header dev-wm-host">
+    <DevWatermark Name="MicroHabitHeader" />
+    <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.MicroHabitTitle</MudText>
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="app-page-header-actions">
+        <MudTooltip Text="@AppLabels.MicroHabitNew">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Class="app-page-add"
+                       data-testid="micro-habit-add"
+                       aria-label="@AppLabels.MicroHabitNew"
+                       OnClick="@OnAddHabit">
+                <span class="app-page-add-label">@AppLabels.MicroHabitNew</span>
+            </MudButton>
+        </MudTooltip>
+    </MudStack>
+</MudStack>
+
+@code {
+    [Parameter] public EventCallback OnAddHabit { get; set; }
+}

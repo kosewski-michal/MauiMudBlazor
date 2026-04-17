@@ -1,0 +1,4 @@
+.dashboard-time-col {
+    min-width: 4.5rem;
+    flex-shrink: 0;
+}

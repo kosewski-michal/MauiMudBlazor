@@ -1,0 +1,53 @@
+@using MauiMudBlazor.Shared.Common
+
+<MudStack Row="true"
+          AlignItems="AlignItems.Center"
+          Justify="Justify.SpaceBetween"
+          Spacing="2"
+          Class="app-page-header todo-header dev-wm-host">
+    <DevWatermark Name="TodoHeader" />
+    <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.TodoTitle</MudText>
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="app-page-header-actions">
+        <MudTooltip Text="@AppLabels.TodoNewTask">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Class="app-page-add"
+                       data-testid="todo-add-task"
+                       aria-label="@AppLabels.TodoNewTask"
+                       OnClick="@OnAddTask">
+                <span class="app-page-add-label">@AppLabels.TodoNewTask</span>
+            </MudButton>
+        </MudTooltip>
+        <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            <ActivatorContent>
+                <MudTooltip Text="@AppLabels.ArchiveMode">
+                    <MudIconButton Icon="@Icons.Material.Filled.MoreVert"
+                                   Color="Color.Default"
+                                   Size="Size.Medium"
+                                   aria-label="@AppLabels.ArchiveMode" />
+                </MudTooltip>
+            </ActivatorContent>
+            <ChildContent>
+                @if (ShowArchived)
+                {
+                    <MudMenuItem OnClick="@OnShowCurrentTasks">
+                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                            <MudIcon Icon="@Icons.Material.Filled.List" Size="Size.Small" />
+                            <MudText>@AppLabels.ReturnToCurrentTasks</MudText>
+                        </MudStack>
+                    </MudMenuItem>
+                }
+                else
+                {
+                    <MudMenuItem OnClick="@OnShowArchivedTasks">
+                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                            <MudIcon Icon="@Icons.Material.Filled.Archive" Size="Size.Small" />
+                            <MudText>@AppLabels.ArchiveMode</MudText>
+                        </MudStack>
+                    </MudMenuItem>
+                }
+            </ChildContent>
+        </MudMenu>
+    </MudStack>
+</MudStack>

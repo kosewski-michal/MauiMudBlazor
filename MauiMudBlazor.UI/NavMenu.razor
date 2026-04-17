@@ -1,0 +1,83 @@
+@using MauiMudBlazor.Services
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Services.Implementations
+@inject NavigationManager NavigationManager
+@inject NavCenterTextService NavCenterTextService
+
+@code {
+    [Parameter] public EventCallback OnNavigate { get; set; }
+
+    private async Task NavigateTo(string url)
+    {
+        NavCenterTextService.Clear();
+
+        if (OnNavigate.HasDelegate)
+            await OnNavigate.InvokeAsync(null);
+
+        NavigationManager.NavigateTo(url);
+    }
+}
+
+<MudNavMenu Color="Color.Primary" Bordered="true" Margin="Margin.Dense" Class="dev-wm-host">
+    <DevWatermark Name="NavMenu" />
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.CalendarMonth" OnClick="@(() => NavigateTo("/"))">
+        @AppLabels.Calendar
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Dashboard" OnClick="@(() => NavigateTo("/dashboard"))">
+        @AppLabels.DashboardTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Upcoming" OnClick="@(() => NavigateTo("upcoming-events"))">
+        @AppLabels.UpcomingEventsTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Today" OnClick="@(() => NavigateTo("daily-plan"))">
+        @AppLabels.DashboardLinkDailyPlan
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.ChecklistRtl" OnClick="@(() => NavigateTo("todo"))">
+        @AppLabels.Todo
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Autorenew" OnClick="@(() => NavigateTo("micro-habits"))">
+        @AppLabels.MicroHabitTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.NoteAlt" OnClick="@(() => NavigateTo("notes"))">
+        @AppLabels.Notes
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Palette" OnClick="@(() => NavigateTo("notes/tag-colors"))">
+        @AppLabels.TagColorsTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Analytics" OnClick="@(() => NavigateTo("summary"))">
+        @AppLabels.SummaryTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.WbTwilight" OnClick="@(() => NavigateTo("sun-moon"))">
+        @AppLabels.SunMoonTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Map" OnClick="@(() => NavigateTo("map"))">
+        @AppLabels.MapTitle
+    </MudNavLink>
+
+    <MudNavLink Match="NavLinkMatch.All" IconColor="Color.Inherit"
+                Icon="@Icons.Material.Outlined.Settings" OnClick="@(() => NavigateTo("settings"))">
+        @AppLabels.Settings
+    </MudNavLink>
+</MudNavMenu>

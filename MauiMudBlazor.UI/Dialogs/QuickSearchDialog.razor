@@ -1,0 +1,136 @@
+@namespace MauiMudBlazor.Dialogs
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+@using MauiMudBlazor.Shared.Services
+
+<MudDialog>
+    <DialogContent>
+        <div class="quick-search dev-wm-host">
+            <DevWatermark Name="QuickSearchDialog" />
+
+            <MudTextField T="string"
+                          Value="_query"
+                          ValueChanged="OnQueryChangedAsync"
+                          Label="@AppLabels.QuickSearchPlaceholder"
+                          Placeholder="@AppLabels.QuickSearchInputPlaceholder"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          FullWidth="true"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          aria-label="@AppLabels.QuickSearchPlaceholder"
+                          data-testid="quick-search-input"
+                          OnKeyDown="OnKeyDownAsync"
+                          AutoFocus="true" />
+
+            @if (ShowHint)
+            {
+                <MudText Typo="Typo.body2" Class="quick-search-hint">@AppLabels.QuickSearchHintMinChars</MudText>
+            }
+
+            @if (_loading)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="py-2">
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+                    <MudText Typo="Typo.body2">@AppLabels.QuickSearchLoading</MudText>
+                </MudStack>
+            }
+
+            @if (ShowEmpty)
+            {
+                <MudText Typo="Typo.body2" Class="quick-search-hint" data-testid="quick-search-empty">
+                    @AppLabels.QuickSearchEmpty
+                </MudText>
+            }
+
+            @if (!ShowHint && !_loading)
+            {
+                <div class="quick-search-results">
+                    @if (ShowGroup(QuickSearchKind.Event))
+                    {
+                        <section data-testid="quick-search-group-events">
+                            <MudText Typo="Typo.overline" Class="quick-search-group-title">@AppLabels.QuickSearchGroupEvents</MudText>
+                            @if (HasFailed(QuickSearchKind.Event))
+                            {
+                                <MudText Typo="Typo.body2" Class="quick-search-hint">@AppLabels.QuickSearchFailedEvents</MudText>
+                            }
+                            @foreach (var (hit, index) in _groups.Events.Select((hit, index) => (hit, index)))
+                            {
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Inherit"
+                                           FullWidth="true"
+                                           Class="@GetResultClass(QuickSearchKind.Event, index)"
+                                           data-testid="quick-search-result"
+                                           OnClick="@(() => SelectHit(hit))">
+                                    <MudStack Spacing="0" AlignItems="AlignItems.Start" Class="w-100">
+                                        <MudText Typo="Typo.subtitle2">@hit.Title</MudText>
+                                        @if (!string.IsNullOrWhiteSpace(hit.Subtitle))
+                                        {
+                                            <MudText Typo="Typo.caption" Class="quick-search-subtitle">@hit.Subtitle</MudText>
+                                        }
+                                    </MudStack>
+                                </MudButton>
+                            }
+                        </section>
+                    }
+
+                    @if (ShowGroup(QuickSearchKind.Note))
+                    {
+                        <section data-testid="quick-search-group-notes">
+                            <MudText Typo="Typo.overline" Class="quick-search-group-title">@AppLabels.QuickSearchGroupNotes</MudText>
+                            @if (HasFailed(QuickSearchKind.Note))
+                            {
+                                <MudText Typo="Typo.body2" Class="quick-search-hint">@AppLabels.QuickSearchFailedNotes</MudText>
+                            }
+                            @foreach (var (hit, index) in _groups.Notes.Select((hit, index) => (hit, index)))
+                            {
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Inherit"
+                                           FullWidth="true"
+                                           Class="@GetResultClass(QuickSearchKind.Note, index)"
+                                           data-testid="quick-search-result"
+                                           OnClick="@(() => SelectHit(hit))">
+                                    <MudStack Spacing="0" AlignItems="AlignItems.Start" Class="w-100">
+                                        <MudText Typo="Typo.subtitle2">@hit.Title</MudText>
+                                        @if (!string.IsNullOrWhiteSpace(hit.Subtitle))
+                                        {
+                                            <MudText Typo="Typo.caption" Class="quick-search-subtitle">@hit.Subtitle</MudText>
+                                        }
+                                    </MudStack>
+                                </MudButton>
+                            }
+                        </section>
+                    }
+
+                    @if (ShowGroup(QuickSearchKind.Todo))
+                    {
+                        <section data-testid="quick-search-group-todos">
+                            <MudText Typo="Typo.overline" Class="quick-search-group-title">@AppLabels.QuickSearchGroupTodos</MudText>
+                            @if (HasFailed(QuickSearchKind.Todo))
+                            {
+                                <MudText Typo="Typo.body2" Class="quick-search-hint">@AppLabels.QuickSearchFailedTodos</MudText>
+                            }
+                            @foreach (var (hit, index) in _groups.Todos.Select((hit, index) => (hit, index)))
+                            {
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Inherit"
+                                           FullWidth="true"
+                                           Class="@GetResultClass(QuickSearchKind.Todo, index)"
+                                           data-testid="quick-search-result"
+                                           OnClick="@(() => SelectHit(hit))">
+                                    <MudStack Spacing="0" AlignItems="AlignItems.Start" Class="w-100">
+                                        <MudText Typo="Typo.subtitle2">@hit.Title</MudText>
+                                        @if (!string.IsNullOrWhiteSpace(hit.Subtitle))
+                                        {
+                                            <MudText Typo="Typo.caption" Class="quick-search-subtitle">@hit.Subtitle</MudText>
+                                        }
+                                    </MudStack>
+                                </MudButton>
+                            }
+                        </section>
+                    }
+                </div>
+            }
+        </div>
+    </DialogContent>
+</MudDialog>

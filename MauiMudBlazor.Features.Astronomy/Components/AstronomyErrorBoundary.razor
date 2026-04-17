@@ -1,0 +1,34 @@
+@using MauiMudBlazor.Shared.Common
+@using Microsoft.AspNetCore.Components.Web
+@inherits ErrorBoundaryBase
+
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else
+{
+    <MudStack Spacing="3" Class="pa-4">
+        <MudAlert Severity="Severity.Error" Variant="Variant.Filled">
+            @ErrorHeading
+        </MudAlert>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="RecoverFromError">@AppLabels.ActionTryAgain</MudButton>
+    </MudStack>
+}
+
+@if (!string.IsNullOrWhiteSpace(_errorDetails))
+{
+    <MudPaper Class="pa-4 ma-4 astronomy-error-panel" Elevation="4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.subtitle1" Color="Color.Error">@ErrorHeading</MudText>
+            <MudTextField T="string"
+                          Value="_errorDetails"
+                          Label="@AppLabels.ErrorDetailsLabel"
+                          Variant="Variant.Outlined"
+                          Lines="15"
+                          FullWidth="true"
+                          ReadOnly="true"
+                          Style="font-family: monospace; font-size: 0.75rem;" />
+        </MudStack>
+    </MudPaper>
+}

@@ -1,0 +1,102 @@
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Features.Map.Helpers
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components.Tags
+
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="w-100 calendar-event-dialog-header">
+            <MudTooltip Text="@AppLabels.DialogCancel">
+                <MudIconButton Icon="@Icons.Material.Filled.Close"
+                               Style="margin-left: -0.5rem"
+                               OnClick="Cancel"
+                               aria-label="@AppLabels.DialogCancel"/>
+            </MudTooltip>
+            <MudText Typo="Typo.h6" Class="calendar-event-dialog-title">@(IsEdit ? AppLabels.MapEditPlace : AppLabels.MapAddPlace)</MudText>
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Class="calendar-event-dialog-save"
+                       data-testid="map-place-save"
+                       OnClick="Submit">@AppLabels.DialogSave</MudButton>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudExpansionPanels MultiExpansion="true" Class="dev-wm-host">
+            <DevWatermark Name="MapPlaceDialog" />
+            <MudExpansionPanel Text="@AppLabels.MapDialogSectionBasic" Expanded="true">
+                <MudStack Spacing="2" Class="pt-1">
+                    <MudTextField @bind-Value="_model.Name" Label="@AppLabels.MapFieldName" Required="true" />
+                    <MudTextField @bind-Value="_model.Country" Label="@AppLabels.MapFieldCountry" />
+                    <MudTextField @bind-Value="_model.Region" Label="@AppLabels.MapFieldRegion" />
+                    <MudNumericField T="double"
+                                     @bind-Value="_model.Latitude"
+                                     Label="@AppLabels.MapFieldLatitude"
+                                     Min="-90"
+                                     Max="90"
+                                     Format="F5" />
+                    <MudNumericField T="double"
+                                     @bind-Value="_model.Longitude"
+                                     Label="@AppLabels.MapFieldLongitude"
+                                     Min="-180"
+                                     Max="180"
+                                     Format="F5" />
+                    <MudTextField @bind-Value="_model.Details.Description" Label="@AppLabels.MapFieldDescription" Lines="3" />
+                    <MudCheckBox @bind-Value="_model.IsBase" Label="@AppLabels.MapFieldSetAsBase" />
+                </MudStack>
+            </MudExpansionPanel>
+
+            <MudExpansionPanel Text="@AppLabels.MapDialogSectionTags" Expanded="true">
+                <MudStack Spacing="2" Class="pt-1">
+                    <TagSelector Mode="TagSelector.TagSelectorMode.Edit"
+                                 CategoryFilter="@AppLabels.MapPlaceTypeCategory"
+                                 MaxSelection="1"
+                                 AllowCustomTags="false"
+                                 Tags="_placeTypeTags"
+                                 TagsChanged="OnPlaceTypeTagsChanged"
+                                 ShowCaption="true"
+                                 Caption="@AppLabels.MapFieldType" />
+                    <MudSelect T="string"
+                               MultiSelection="true"
+                               @bind-SelectedValues="_optionalTagSlugs"
+                               Label="@AppLabels.MapFieldOptionalTags"
+                               MultiSelectionTextFunc="GetOptionalTagsSummary"
+                               Clearable="true">
+                        @foreach (var option in MapPlaceTagHelper.GetOptionalTagOptions())
+                        {
+                            <MudSelectItem T="string" Value="@option.Slug">@option.Label</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudNumericField @bind-Value="_rating" Label="@AppLabels.MapFieldRating" Min="0" Max="10" Step="0.1" />
+                </MudStack>
+            </MudExpansionPanel>
+
+            <MudExpansionPanel Text="@AppLabels.MapDialogSectionTransport">
+                <MudStack Spacing="2" Class="pt-1">
+                    <MudCheckBox @bind-Value="_busAvailable" Label="@AppLabels.MapFieldBusAvailable" />
+                    <MudNumericField @bind-Value="_busTransfers" Label="@AppLabels.MapFieldBusTransfers" Min="0" />
+                    <MudNumericField @bind-Value="_busTime" Label="@AppLabels.MapFieldBusTime" Min="0" />
+                    <MudTextField @bind-Value="_busDesc" Label="@AppLabels.MapFieldBusDesc" Lines="2" />
+                </MudStack>
+            </MudExpansionPanel>
+
+            <MudExpansionPanel Text="@AppLabels.MapDialogSectionHike">
+                <MudStack Spacing="2" Class="pt-1">
+                    <MudCheckBox @bind-Value="_hikePossible" Label="@AppLabels.MapFieldHikePossible" />
+                    <MudCheckBox @bind-Value="_hikeBusAndHike" Label="@AppLabels.MapFieldHikeBusAndHike" />
+                    <MudTextField @bind-Value="_hikeTime" Label="@AppLabels.MapFieldHikeTime" />
+                    <MudTextField @bind-Value="_hikeDifficulty" Label="@AppLabels.MapFieldHikeDifficulty" />
+                    <MudTextField @bind-Value="_hikeDesc" Label="@AppLabels.MapFieldHikeDesc" Lines="2" />
+                </MudStack>
+            </MudExpansionPanel>
+
+            <MudExpansionPanel Text="@AppLabels.MapDialogSectionLinks">
+                <MudStack Spacing="2" Class="pt-1">
+                    <MudTextField @bind-Value="_model.Details.MapsUrl" Label="@AppLabels.MapFieldMapsUrl" />
+                    <MudTextField @bind-Value="_photoUrlsText" Label="@AppLabels.MapFieldPhotos" Lines="3" />
+                    <MudTextField @bind-Value="_model.Details.CrowdingDescription" Label="@AppLabels.MapFieldCrowdingDesc" Lines="2" />
+                    <MudTextField @bind-Value="_model.Details.ParkingDescription" Label="@AppLabels.MapFieldParkingDesc" Lines="2" />
+                </MudStack>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
+    </DialogContent>
+</MudDialog>

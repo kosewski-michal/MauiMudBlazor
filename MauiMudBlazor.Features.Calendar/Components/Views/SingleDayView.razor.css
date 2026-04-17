@@ -1,0 +1,150 @@
+::deep .time-grid-container {
+    position: relative;
+    margin-top: 20px;
+}
+
+::deep .time-grid {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+::deep .hour-row {
+    display: flex;
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+
+/* Etykieta godziny w trybie kompaktowym */
+::deep .time-grid-container.compact-view .hour-label {
+    font-size: 0.7rem !important; /* Mniejszy font w trybie kompaktowym */
+}
+
+::deep .hour-label {
+    width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    color: var(--mud-palette-text-secondary);
+    border-right: 1px solid var(--mud-palette-divider);
+    background-color: inherit;
+}
+
+::deep .hour-slots {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+::deep .time-slot {
+    border-bottom: 1px dashed var(--mud-palette-divider);
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+::deep .time-grid-container.compact-view .event-block {
+    padding: 1px 2px !important;
+}
+
+::deep .time-grid-container.compact-view .event-title {
+    font-size: 0.6rem !important;
+}
+
+::deep .time-grid-container.compact-view .event-description {
+    font-size: 0.55rem !important;
+}
+
+/* Android-specific compact view fixes */
+@media (max-width: 768px) {
+    ::deep .time-grid-container.compact-view .event-block {
+        padding: 1px 2px !important;
+    }
+    
+    ::deep .time-grid-container.compact-view .event-title {
+        font-size: 0.5rem !important;
+        line-height: 1.0 !important;
+    }
+    
+    ::deep .time-grid-container.compact-view .mud-icon-button {
+        padding: 2px !important;
+        min-width: 20px !important;
+        min-height: 20px !important;
+    }
+}
+
+::deep .time-slot:hover {
+    background-color: var(--mud-palette-action-hover);
+}
+
+::deep .slot-time {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--mud-palette-text-disabled);
+}
+
+::deep .events-overlay {
+    position: absolute;
+    top: 0;
+    left: 60px;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+::deep .event-block {
+    position: absolute;
+    left: 2px;
+    right: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    pointer-events: auto;
+    overflow: hidden;
+    box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+::deep .event-block:hover {
+    filter: brightness(90%);
+    z-index: 10;
+}
+
+::deep .event-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+::deep .event-description {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    opacity: 0.8;
+    line-height: 1.2;
+}
+
+::deep .event-card {
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+}
+
+::deep .all-day-event {
+    transition: transform 0.1s;
+}
+
+::deep .all-day-event:hover {
+    transform: scale(1.01);
+}

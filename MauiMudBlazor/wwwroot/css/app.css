@@ -1,0 +1,325 @@
+/* Safe area for notches / home indicator; Android status bar when viewport-fit=cover applies insets */
+.mud-layout .mud-appbar.mud-appbar-fixed-top {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Safe area for Android navigation bar (gesture nav or 3-button nav) */
+.mud-dialog .mud-dialog-actions {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Safe area for main content to prevent bottom navigation overlap */
+.mud-layout .mud-main-content {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.quick-search {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: min(520px, 86vw);
+}
+
+.quick-search-hint,
+.quick-search-subtitle {
+    color: var(--mud-palette-text-secondary);
+}
+
+.quick-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: min(60vh, 420px);
+    overflow: auto;
+}
+
+.quick-search-group-title {
+    margin-bottom: 4px;
+}
+
+.quick-search-result {
+    text-transform: none;
+    justify-content: flex-start;
+}
+
+.quick-search-result--active {
+    background: var(--mud-palette-action-default-hover);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.calendar-weekday-label {
+    text-align: center;
+}
+
+.calendar-month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.calendar-day-cell {
+    min-height: 5.5rem;
+}
+
+.calendar-day-other-month {
+    opacity: 0.52;
+}
+
+.calendar-weekend {
+    background-color: rgba(100, 0, 0, 0.05);
+}
+
+.calendar-cell-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    justify-content: flex-start;
+    align-content: flex-start;
+    flex: 1;
+    padding-top: 2px;
+}
+
+.calendar-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendar-dot-icon {
+    font-size: 10px !important;
+    color: inherit !important;
+    height: 10px !important;
+    width: 10px !important;
+}
+
+.calendar-cell-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+}
+
+/* Note metadata (list + preview dialog): subdued, theme-aware */
+.notes-meta-line {
+    opacity: 0.58;
+    color: var(--mud-palette-text-disabled);
+}
+
+@media (max-width: 600px) {
+    .calendar-month-grid {
+        gap: 3px;
+    }
+
+    .calendar-day-cell {
+        min-height: 4.75rem;
+    }
+
+    .calendar-event-dialog-header {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr) 5rem;
+        flex-wrap: nowrap;
+        gap: 0.35rem;
+    }
+
+    .calendar-event-dialog-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        text-align: center;
+        overflow: hidden;
+        text-overflow: clip;
+        font-size: clamp(0.75rem, 3.5vw, 0.95rem);
+    }
+
+    .calendar-event-dialog-save {
+        flex: 0 0 auto;
+        width: 5rem;
+        min-width: 5rem;
+        max-width: 5rem;
+        white-space: nowrap;
+        padding-inline: 0.5rem;
+    }
+}
+
+.dev-wm-host {
+    position: relative;
+}
+
+.dev-wm-inline {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+}
+
+.dev-watermark {
+    position: absolute;
+    right: 2px;
+    z-index: 3;
+    pointer-events: none;
+    user-select: none;
+    font-size: 10px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: #fff8e1;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+    text-shadow: 0 0 1px #000;
+}
+
+/* Stack nested DevMode labels so parent/child hosts do not overlap */
+.dev-wm-host > .dev-watermark { top: 0; }
+.dev-wm-host .dev-wm-host > .dev-watermark { top: 12px; }
+.dev-wm-host .dev-wm-host .dev-wm-host > .dev-watermark { top: 24px; }
+.dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host > .dev-watermark { top: 36px; }
+.dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host > .dev-watermark { top: 48px; }
+.dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host > .dev-watermark { top: 60px; }
+.dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host > .dev-watermark { top: 72px; }
+.dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host .dev-wm-host > .dev-watermark { top: 84px; }
+
+/* Global fade animation */
+.fade-animation {
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    z-index: 100000;
+    inset: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    background: #fff8e1;
+    color: #3e2723;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+#blazor-error-ui[style*="display: block"],
+#blazor-error-ui[style*="display:block"] {
+    display: flex !important;
+}
+
+.blazor-error-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+#blazor-error-details {
+    flex: 1;
+    min-height: 8rem;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid rgba(62, 39, 35, 0.35);
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow: auto;
+    resize: none;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.blazor-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.blazor-error-actions a,
+#blazor-error-copy {
+    color: #5d4037;
+    font-weight: 600;
+}
+
+#blazor-error-copy {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid #5d4037;
+    border-radius: 4px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+
+/* Shared page headers — consistent titles and mobile primary actions */
+.app-page-header {
+    min-height: 2.75rem;
+}
+
+.app-page-title {
+    min-width: 0;
+    line-height: 1.25;
+    font-weight: 600;
+    margin: 0;
+}
+
+.app-page-header-actions {
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.app-page-add-label {
+    display: inline;
+}
+
+/* Tag filter expansion header: keep label off the panel edge */
+[data-testid='notes-tag-filter-panel'] .mud-expand-panel-header {
+    padding-left: 1.5rem !important;
+    padding-right: 1rem !important;
+}
+
+@media (max-width: 600px) {
+    .app-page-add-label {
+        display: none;
+    }
+
+    .app-page-add {
+        min-width: 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .app-page-add .mud-button-label {
+        margin: 0;
+    }
+
+    .app-page-add .mud-button-icon-start {
+        margin: 0;
+    }
+}

@@ -1,0 +1,45 @@
+@using MauiMudBlazor.Features.Summary.Models
+
+<MudGrid Spacing="2" Class="dev-wm-host">
+    <DevWatermark Name="StatisticsCards" />
+    <MudItem xs="12" sm="6" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@AppLabels.SummaryTodos</MudText>
+            <MudText Typo="Typo.h3" Color="Color.Primary">@Statistics.TotalTodos</MudText>
+            <MudText Typo="Typo.caption">@Statistics.CompletedTodos ukończonych / @Statistics.PendingTodos oczekujących</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@AppLabels.SummaryEvents</MudText>
+            <MudText Typo="Typo.h3" Color="Color.Secondary">@Statistics.TotalEvents</MudText>
+            <MudText Typo="Typo.caption">@Statistics.AllDayEventCount całodniowe / @Statistics.TimedEventCount z godziną</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@AppLabels.SummaryNotes</MudText>
+            <MudText Typo="Typo.h3" Color="Color.Tertiary">@Statistics.TotalNotes</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@AppLabels.CompletedTasks</MudText>
+            <MudText Typo="Typo.h3" Color="Color.Success">@Statistics.CompletionRate.ToString("F0")%</MudText>
+            <MudProgressLinear Value="@Statistics.CompletionRate" Color="Color.Success" Class="mt-2" />
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@AppLabels.OverdueTasks</MudText>
+            <MudText Typo="Typo.h3" Color="Color.Error">@Statistics.OverdueTodoCount</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@AppLabels.AveragePerDay</MudText>
+            <MudText Typo="Typo.h3" Color="Color.Info">@Statistics.AverageEntriesPerDay.ToString("F1")</MudText>
+            <MudText Typo="Typo.caption">wpisów / dzień</MudText>
+        </MudPaper>
+    </MudItem>
+</MudGrid>

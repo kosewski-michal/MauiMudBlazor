@@ -1,0 +1,30 @@
+.calendar-reminder-indicator {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+}
+
+.calendar-reminder-count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 2px;
+    transform: translateX(50%);
+    border: 2px solid var(--reminder-card-background);
+    border-radius: 999px;
+    background-color: var(--reminder-count-background);
+    color: var(--reminder-count-color);
+    font-size: 0.6rem;
+    font-weight: 600;
+    line-height: 1;
+}

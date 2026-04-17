@@ -1,0 +1,45 @@
+################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/MauiMudBlazor/.vs
+/MauiMudBlazor/obj
+/MauiMudBlazor/bin
+/MauiMudBlazor/src/.vs
+/.vs
+*.user
+/MauiMudBlazor.VSIX/obj
+/MauiMudBlazor.VSIX/bin
+/MauiMudBlazor.VSIX/.vs
+maui_design_time.db
+
+# DataSeeder
+/DataSeeder/bin
+/DataSeeder/obj
+
+# All bin and obj directories recursively
+/MauiMudBlazor.PlaywrightTests/artifacts/
+/MauiMudBlazor.PlaywrightTests/bin
+/MauiMudBlazor.PlaywrightTests/obj
+
+# All bin and obj directories recursively
+**/bin
+**/obj
+/MauiMudBlazor.Web/App_Data/app.db*
+/MauiMudBlazor.Web/App_Data/app_settings.json
+
+# Local map import packages (private sample data)
+/map-import/
+/docs/map-import/
+
+# Android / publish artifacts
+*.apk
+**/publish/
+*.pfx
+*.keystore
+/artifacts/
+
+# Spell checker (npx / local dicts)
+/node_modules/
+/package-lock.json
+

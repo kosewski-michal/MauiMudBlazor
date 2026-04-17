@@ -1,0 +1,13 @@
+<Router AppAssembly="@typeof(AppRoutes).Assembly" AdditionalAssemblies="@AppRouteAssemblies.Get()">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@GetLayoutForRoute(routeData)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>
+
+@code {
+    private static Type GetLayoutForRoute(RouteData routeData) =>
+        routeData.PageType == typeof(SunMoonPage)
+            ? typeof(AstronomyLayout)
+            : typeof(MainLayout);
+}

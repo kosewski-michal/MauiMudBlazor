@@ -1,0 +1,10 @@
+.moon-phase-svg-wrap {
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+    .moon-phase-svg-wrap ::deep svg {
+        display: block;
+        width: 88px;
+        height: 88px;
+    }

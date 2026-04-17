@@ -1,0 +1,14 @@
+@if (WeeklyCounts.Any())
+{
+    <MudItem xs="12" Class="dev-wm-host">
+        <DevWatermark Name="WeeklyChart" />
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@AppLabels.SummaryWeeklyChart</MudText>
+            <MudChart ChartType="ChartType.Bar"
+                       ChartSeries="@ChartSeries"
+                       XAxisLabels="@ChartLabels"
+                       Width="100%"
+                       Height="300px" />
+        </MudPaper>
+    </MudItem>
+}

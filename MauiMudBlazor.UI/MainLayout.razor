@@ -1,0 +1,74 @@
+@namespace MauiMudBlazor.Shared.Layout
+@using MauiMudBlazor.UI
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Services
+@inherits LayoutComponentBase
+
+<CascadingValue Value="@AppSettingsService.IsDevMode" Name="IsDevMode">
+    <div @onkeydown="OnWindowKeyDownAsync">
+        <MudThemeProvider @ref="@_mudThemeProvider" @bind-IsDarkMode="@IsDarkMode" Theme="_theme" />
+        <MudPopoverProvider />
+        <MudDialogProvider />
+        @if (!ShouldSuppressSnackbars)
+        {
+            <MudSnackbarProvider />
+        }
+
+        <TestStepBanner />
+
+        <MudLayout>
+            <MudAppBar>
+                <MudIconButton OnClick="DrawerToggle" Icon="@Icons.Material.Rounded.Notes" Color="Color.Inherit" Edge="Edge.Start" />
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.h6">@NavCenterTextService.CenterText</MudText>
+                    @if (!string.IsNullOrEmpty(NavCenterTextService.ChipText))
+                    {
+                        <MudChip T="string" Color="Color.Tertiary" Variant="Variant.Filled" Size="Size.Small">
+                            @NavCenterTextService.ChipText
+                        </MudChip>
+                    }
+                    @if (NavCenterTextService.TaskCount > 0)
+                    {
+                        <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled" Size="Size.Small">
+                            @NavCenterTextService.TaskCount
+                        </MudChip>
+                    }
+                </MudStack>
+                <MudSpacer />
+                @if (AppSettingsService.IsDevMode && !string.IsNullOrEmpty(_devScreenName))
+                {
+                    <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled" Size="Size.Small" Class="mr-2">
+                        @_devScreenName
+                    </MudChip>
+                }
+                <MudIconButton Icon="@Icons.Material.Filled.Search"
+                               Color="Color.Inherit"
+                               Edge="Edge.End"
+                               aria-label="@AppLabels.QuickSearchAriaLabel"
+                               title="@AppLabels.QuickSearchTooltip"
+                               data-testid="quick-search-open"
+                               OnClick="OpenQuickSearchAsync" />
+                <MudIconButton Icon="@DarkLightModeButtonIcon"
+                               OnClick="DarkModeToggle"
+                               Color="Color.Inherit"
+                               Edge="Edge.End"
+                               aria-label="@(IsDarkMode ? "Switch to light mode" : "Switch to dark mode")"
+                               data-testid="theme-toggle"
+                               data-theme="@(IsDarkMode ? "dark" : "light")" />
+            </MudAppBar>
+
+            <MudDrawer @bind-Open="_drawerOpen" Elevation="1">
+                <MudDrawerHeader>
+                    <MudText Typo="Typo.h6">@AppLabels.AppTitle</MudText>
+                </MudDrawerHeader>
+                <NavMenu OnNavigate="CloseDrawer" />
+            </MudDrawer>
+
+            <MudMainContent>
+                <MudContainer Class="pt-1">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
+    </div>
+</CascadingValue>

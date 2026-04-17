@@ -1,0 +1,42 @@
+---
+description: MauiMudBlazor — architecture, conventions, UI language (PL/EN) and code (EN)
+alwaysApply: true
+---
+
+# MauiMudBlazor — Cursor rules
+
+Full project docs, Hybrid architecture, build, folder layout and commit conventions: **[CLAUDE.md](../../CLAUDE.md)** (source of truth).
+
+## UI and code language
+
+- **UI:** Polish by default; English available via Settings → Language (`AppLabels` / `AppUiLanguage`). Keep user-facing strings in `AppLabels`, not hardcoded.
+- **Code:** variable, type, method, namespace and developer file names — **English**. Comments and XML docs — **English**.
+
+## MudBlazor (MUD0002)
+
+- On `MudTable` use `Filter`, not `QuickFilter`.
+- Icon hint text: wrap `MudIconButton` in `MudTooltip` (no `Title` / `TooltipText` on the button).
+
+## Commits
+
+No Conventional Commits prefixes (`feat:`, `fix:`, etc.). Short imperative summary, lowercase, no trailing period. Details: [CLAUDE.md](../../CLAUDE.md).
+
+## Git
+
+Default path to `git.exe` (VS Insiders Team Explorer):  
+`C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe`  
+In PowerShell call `& '…\git.exe'` or add `…\Git\cmd` to PATH — use that path instead of bare `git` if the command is not recognized.
+
+## Operations and deployment
+
+Windows run details, Android sideloading, known compiler warnings: [DEVELOPMENT.md](../../docs/DEVELOPMENT.md).
+
+## Verify after changes
+
+By default verify shared UI, features and logic via the Blazor host with hot reload:
+
+```powershell
+.\scripts\run-blazor-web.ps1
+```
+
+Do not build or launch the Windows MAUI app by default. Do that only when the change needs native Windows verification or the user asks for it. Details: **[CLAUDE.md](../../CLAUDE.md)** and **[DEVELOPMENT.md](../../docs/DEVELOPMENT.md)**.

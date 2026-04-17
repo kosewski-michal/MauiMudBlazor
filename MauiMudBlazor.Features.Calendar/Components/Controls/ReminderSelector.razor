@@ -1,0 +1,174 @@
+@using MauiMudBlazor.Shared.Common
+@using MudBlazor
+@using MauiMudBlazor.Features.Calendar.Reminders
+
+<div class="dev-wm-host reminder-selector">
+    <DevWatermark Name="ReminderSelector" />
+
+    <MudExpansionPanel @bind-Expanded="_expanded" Gutters="false">
+        <TitleContent>
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Filled.NotificationsNone" />
+                <MudText Typo="Typo.body1" Class="font-weight-medium">@AppLabels.RemindersSection</MudText>
+                @if (_reminders.Any())
+                {
+                    <MudChip T="int" Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary">
+                        @_reminders.Count
+                    </MudChip>
+                }
+            </MudStack>
+        </TitleContent>
+        <ChildContent>
+            <MudStack Spacing="3">
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="AddReminderAsync"
+                           FullWidth="true"
+                           Size="Size.Large"
+                           Class="font-weight-bold">
+                    @AppLabels.ReminderAdd
+                </MudButton>
+
+                @{
+                    var nextSuggestion = _suggestionService.CreateNext(
+                        _reminders,
+                        AppSettings.DefaultNotificationTime,
+                        EventStartTime,
+                        AppSettings.AdvanceNotificationTime);
+                    var nextOffsetLabel = ReminderSuggestionService.FormatOffsetDescription(nextSuggestion.OffsetDays);
+                    var nextTimeLabel = nextSuggestion.TimeOfDay.ToString(@"hh\:mm");
+                }
+                <MudAlert Severity="Severity.Info" Variant="Variant.Text" Dense="true" Class="pa-2">
+                    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Start">
+                        <MudIcon Icon="@Icons.Material.Filled.Lightbulb" Size="Size.Small" Class="mt-1" />
+                        <MudText Typo="Typo.body2">
+                            @string.Format(AppLabels.ReminderSuggestion, nextOffsetLabel, nextTimeLabel)
+                        </MudText>
+                    </MudStack>
+                </MudAlert>
+
+                @if (_reminders.Any())
+                {
+                    <MudStack Spacing="2">
+                        @for (var i = 0; i < _reminders.Count; i++)
+                        {
+                            var reminder = _reminders[i];
+                            var index = i;
+                            var description = ReminderSuggestionService.FormatOffsetDescription(reminder.OffsetDays);
+
+                            <MudPaper Class="pa-3 reminder-card" Elevation="0" Outlined="true">
+                                <MudStack Spacing="2">
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1">
+                                        <MudText Typo="Typo.subtitle2" Class="reminder-description">
+                                            @description
+                                        </MudText>
+                                        <MudTooltip Text="@AppLabels.ReminderDelete">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                                           OnClick="@(async () => await RemoveReminderAsync(index))"
+                                                           Color="Color.Error"
+                                                           Size="Size.Small"
+                                                           aria-label="@AppLabels.ReminderDelete" />
+                                        </MudTooltip>
+                                    </MudStack>
+
+                                    <div class="reminder-fields">
+                                        <MudNumericField T="int"
+                                                         Label="@AppLabels.ReminderDaysEarlier"
+                                                         Value="reminder.OffsetDays"
+                                                         ValueChanged="@(async (int val) => await UpdateReminderAsync(index, reminder with { OffsetDays = val }))"
+                                                         Min="0"
+                                                         Max="999"
+                                                         Variant="Variant.Outlined"
+                                                         Margin="Margin.Dense"
+                                                         HideSpinButtons="true"
+                                                         Class="reminder-days-field" />
+
+                                        <MudTimePicker Time="@reminder.TimeOfDay"
+                                                       TimeChanged="@(async (TimeSpan? time) => await OnReminderTimeChangedAsync(index, time))"
+                                                       Label="@AppLabels.ReminderTime"
+                                                       Variant="Variant.Outlined"
+                                                       Margin="Margin.Dense"
+                                                       Editable="true"
+                                                       AmPm="false"
+                                                       Class="reminder-time-field" />
+                                    </div>
+                                </MudStack>
+                            </MudPaper>
+                        }
+                    </MudStack>
+
+                    @if (EventDate.HasValue)
+                    {
+                        <MudAlert Severity="Severity.Success" Variant="Variant.Filled" Dense="false">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.body2" Class="font-weight-bold">
+                                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Class="mr-1" />
+                                    @AppLabels.ReminderWillBeSent
+                                </MudText>
+                                <MudStack Spacing="1">
+                                    @foreach (var preview in GetPreviewItems())
+                                    {
+                                        <MudText Typo="Typo.body2">
+                                            • @preview.Description — @preview.DateTime
+                                        </MudText>
+                                    }
+                                </MudStack>
+                            </MudStack>
+                        </MudAlert>
+                    }
+                }
+
+                @* @if (HasPastReminders())
+                {
+                    <MudAlert Severity="Severity.Warning" Variant="Variant.Filled" Dense="true" Icon="@Icons.Material.Filled.Warning">
+                        @AppLabels.ReminderPastWarning
+                    </MudAlert>
+                } *@
+
+                @if (!EventDate.HasValue && _reminders.Any())
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Text" Dense="true">
+                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Start">
+                            <MudIcon Icon="@Icons.Material.Filled.Info" Size="Size.Small" Class="mt-1" />
+                            <MudText Typo="Typo.body2">@AppLabels.ReminderPreviewNeedEventDate</MudText>
+                        </MudStack>
+                    </MudAlert>
+                }
+
+            </MudStack>
+        </ChildContent>
+    </MudExpansionPanel>
+</div>
+
+<style>
+.reminder-selector .reminder-description {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.reminder-selector .reminder-fields {
+    display: grid;
+    grid-template-columns: minmax(96px, 1fr) minmax(120px, 1.2fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.reminder-selector .reminder-days-field :deep(.mud-input-control),
+.reminder-selector .reminder-time-field :deep(.mud-input-control) {
+    margin-top: 0 !important;
+}
+
+.reminder-selector :deep(.mud-alert-message) {
+    padding: 0;
+}
+
+@@media (max-width: 420px) {
+    .reminder-selector .reminder-fields {
+        grid-template-columns: 1fr;
+    }
+}
+</style>

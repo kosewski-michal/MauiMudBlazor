@@ -1,0 +1,12 @@
+@namespace MauiMudBlazor.Shared.Components
+
+@if (IsDevMode && !string.IsNullOrWhiteSpace(Name))
+{
+    <span class="dev-watermark">@Name</span>
+}
+
+@code {
+    [Parameter] public string Name { get; set; } = string.Empty;
+
+    [CascadingParameter(Name = "IsDevMode")] public bool IsDevMode { get; set; }
+}

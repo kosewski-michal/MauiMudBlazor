@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableParallelBuild>true</EnableParallelBuild>
+    <AccelerateBuilds>true</AccelerateBuilds>
+    <UseSharedCompilation>true</UseSharedCompilation>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <PackageReference Include="MudBlazor" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MauiMudBlazor.Shared\MauiMudBlazor.Shared.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Data\MauiMudBlazor.Data.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Services\MauiMudBlazor.Services.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Map\MauiMudBlazor.Features.Map.csproj" />
+  </ItemGroup>
+
+</Project>

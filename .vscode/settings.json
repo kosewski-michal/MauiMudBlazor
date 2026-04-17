@@ -1,0 +1,20 @@
+{
+  "cSpell.enabled": true,
+  "cSpell.language": "en,pl",
+  "cSpell.allowCompoundWords": true,
+  "cSpell.diagnosticLevel": "Information",
+  "cSpell.ignorePaths": [
+    "**/bin/**",
+    "**/obj/**",
+    "**/node_modules/**",
+    "**/Migrations/**",
+    "**/artifacts/**",
+    "map-import/**",
+    "docs/map-import/**",
+    "ComponentsTemplates/**",
+    "**/*.Designer.cs",
+    "**/*.g.cs",
+    "**/*.min.js",
+    "**/*.min.css"
+  ]
+}

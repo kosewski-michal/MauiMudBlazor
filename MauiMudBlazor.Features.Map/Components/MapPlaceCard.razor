@@ -1,0 +1,79 @@
+@namespace MauiMudBlazor.Features.Map.Components
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components.Tags
+
+<MudCard Class="@($"{CardClass} dev-wm-host")" Elevation="@(IsSelected ? 4 : 1)">
+    <DevWatermark Name="MapPlaceCard" />
+    <MudCardContent Class="pa-3">
+        <MudStack Spacing="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                @if (Place.Details.IsStarred)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.Star" Color="Color.Warning" Size="Size.Small" />
+                }
+                @if (Place.IsBase)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.Home" Color="Color.Info" Size="Size.Small" />
+                }
+                <MudButton Variant="Variant.Text"
+                           Color="@(IsSelected ? Color.Primary : Color.Inherit)"
+                           Class="map-place-name-btn"
+                           data-testid="map-select-place"
+                           OnClick="OnSelect">
+                    @Place.Name
+                </MudButton>
+                @if (Place.Rating is not null)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">★ @Place.Rating</MudChip>
+                }
+                @if (Place.Details.Bus?.Available == true)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info">@AppLabels.MapBadgeBus</MudChip>
+                }
+                @if (Place.Details.Hike?.Possible == true || Place.Details.Hike?.BusAndHike == true)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Success">@AppLabels.MapBadgeHike</MudChip>
+                }
+            </MudStack>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                @if (!string.IsNullOrWhiteSpace(Place.PlaceType))
+                {
+                    <TagChips Tags="@(new List<string> { Place.PlaceType })" Size="Size.Small" />
+                }
+                @if (!string.IsNullOrWhiteSpace(LocationLabel))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@LocationLabel</MudText>
+                }
+                @if (Place.Details.DriveKm is not null)
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">~@Place.Details.DriveKm km</MudText>
+                }
+            </MudStack>
+            @if (!string.IsNullOrWhiteSpace(Place.Details.UserNote))
+            {
+                <MudText Typo="Typo.caption">@Place.Details.UserNote</MudText>
+            }
+        </MudStack>
+    </MudCardContent>
+    <MudCardActions Class="pa-2 pt-0">
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="OnDetails">
+            @AppLabels.MapPlaceDetails
+        </MudButton>
+    </MudCardActions>
+</MudCard>
+
+@code {
+    [Parameter, EditorRequired] public MapPlaceViewModel Place { get; set; } = null!;
+
+    [Parameter] public bool IsSelected { get; set; }
+
+    [Parameter] public EventCallback OnSelect { get; set; }
+
+    [Parameter] public EventCallback OnDetails { get; set; }
+
+    private string CardClass => $"map-place-card{(IsSelected ? " active" : "")}";
+
+    private string LocationLabel =>
+        string.Join(" · ", new[] { Place.Region, Place.Country }.Where(s => !string.IsNullOrWhiteSpace(s)));
+}

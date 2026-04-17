@@ -1,0 +1,44 @@
+@using MauiMudBlazor.Features.Summary.Models
+@using MauiMudBlazor.Shared.Components.Inputs
+
+<MudPaper Class="pa-4 dev-wm-host">
+    <DevWatermark Name="PeriodSelector" />
+    <MudStack Spacing="2">
+        <MudText Typo="Typo.h6">@AppLabels.SummaryTimePeriod</MudText>
+        <MudSelect T="TimePeriodType" Label="@AppLabels.SummaryPeriodType" Variant="Variant.Outlined"
+                   Value="SelectedPeriod"
+                   ValueChanged="OnSelectedPeriodChanged">
+            <MudSelectItem T="TimePeriodType" Value="TimePeriodType.Week">@AppLabels.SummaryWeek</MudSelectItem>
+            <MudSelectItem T="TimePeriodType" Value="TimePeriodType.Month">@AppLabels.SummaryMonth</MudSelectItem>
+            <MudSelectItem T="TimePeriodType" Value="TimePeriodType.Custom">@AppLabels.SummaryCustom</MudSelectItem>
+        </MudSelect>
+
+        @if (SelectedPeriod == TimePeriodType.Month)
+        {
+            <div class="mt-3">
+                <MudText Typo="Typo.subtitle2" Class="mb-2">@AppLabels.SelectMonth</MudText>
+                <div class="d-flex justify-center">
+                    <MonthPicker SelectedMonth="SelectedMonth" SelectedMonthChanged="OnMonthChanged" />
+                </div>
+            </div>
+        }
+
+        @if (SelectedPeriod == TimePeriodType.Custom)
+        {
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker Label="@AppLabels.SummaryFromDate"
+                                   date="FromDate"
+                                   dateChanged="OnFromDateChanged"
+                                   Variant="Variant.Outlined" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker Label="@AppLabels.SummaryToDate"
+                                   date="ToDate"
+                                   dateChanged="OnToDateChanged"
+                                   Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
+        }
+    </MudStack>
+</MudPaper>

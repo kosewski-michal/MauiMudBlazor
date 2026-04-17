@@ -1,0 +1,14 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+<div class="dev-wm-host">
+    <DevWatermark Name="NotesFilter" />
+    <SearchFilter SearchText="@SearchText"
+              SearchStringChanged="SearchStringChanged"
+              Label="@AppLabels.NotesSearch"/>
+</div>
+
+<TagFilter FilterTags="FilterTags"
+           OnFilterTagsChanged="OnFilterTagsChanged"
+           OnClearFilter="OnClearFilter"
+           FilterLabel="@AppLabels.NotesFilterByTags"
+           ClearLabel="@AppLabels.NotesClearFilter"/>

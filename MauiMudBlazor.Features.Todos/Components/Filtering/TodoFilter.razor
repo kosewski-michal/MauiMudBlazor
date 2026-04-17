@@ -1,0 +1,26 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+@* --- Search section --- *@
+<MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2 dev-wm-host">
+    <DevWatermark Name="TodoFilter" />
+    <SearchFilter SearchText="@SearchString"
+                  SearchStringChanged="SearchStringChanged"
+                  Label="@SearchPlaceholder"/>
+</MudStack>
+
+@* --- Sort Section --- *@
+<MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2">
+    <SortFilter SortField="@SortField"
+                SortFieldChanged="@HandleSortFieldChanged"
+                SortDescending="@SortDescending"
+                SortDescendingChanged="@HandleSortDescendingChanged"
+                ShowManualOrder="@ShowManualOrder"
+                ShowCreatedAtSort="@ShowCreatedAtSort"/>
+</MudStack>
+
+@* --- Tag Filters Section --- *@
+<TagFilter FilterTags="FilterTags"
+           OnFilterTagsChanged="OnFilterTagsChanged"
+           OnClearFilter="OnClearTagFilter"
+           FilterLabel="@FilterLabel"
+           ClearLabel="@ClearLabel"/>

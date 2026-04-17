@@ -1,0 +1,21 @@
+@using MauiMudBlazor.Features.Calendar.Models.Data
+
+@if (Model.EnableSwipeNavigation)
+{
+    <MudSwipeArea OnSwipeEnd="HandleSwipeEnd" Style="width: 100%; height: auto; touch-action: pan-y;" swipe-sensitivity="0.5" swipe-threshold="50" Class="dev-wm-host">
+        <DevWatermark Name="DayDetailsView" />
+        <DayDetailsViewContent
+            Model="@Model"
+            FadeAnimationClass="@_fadeAnimationClass"
+            Callbacks="@Callbacks" />
+    </MudSwipeArea>
+}
+else
+{
+    <div class="dev-wm-host">
+        <DevWatermark Name="DayDetailsView" />
+        <DayDetailsViewContent
+            Model="@Model"
+            Callbacks="@Callbacks" />
+    </div>
+}

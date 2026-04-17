@@ -1,0 +1,96 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+<MudPaper Elevation="@(Note.IsPinned ? 3 : 1)"
+          Class="pa-3 dev-wm-host"
+          data-testid="note-card"
+          data-note-text="@Note.Text"
+          Style="@GetCardStyle()">
+    <DevWatermark Name="NoteCard" />
+    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start">
+        <MudStack Spacing="1" Class="flex-grow-1" Style="@GetContentStyle()">
+            @if (!string.IsNullOrEmpty(Note.Title))
+            {
+                <MudText Typo="Typo.h6" Style="font-weight: 600;">
+                    @Note.Title
+                    @if (Note.IsPinned)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.PushPin" Size="Size.Small" Class="ml-2"/>
+                    }
+                </MudText>
+            }
+            @if (IsExpanded || Note.Text.Length <= 200)
+            {
+                <MudText Style="white-space:pre-wrap;">@Note.Text</MudText>
+            }
+            else
+            {
+                <MudText Style="white-space:pre-wrap;">@(Note.Text[..200])...</MudText>
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           Class="pa-0"
+                           OnClick="ToggleExpanded"
+                           EndIcon="@Icons.Material.Filled.ExpandMore">
+                </MudButton>
+            }
+            @if (IsExpanded && Note.Text.Length > 200)
+            {
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Secondary"
+                           Size="Size.Small"
+                           Class="pa-0"
+                           OnClick="ToggleExpanded"
+                           EndIcon="@Icons.Material.Filled.ExpandLess">
+                </MudButton>
+            }
+            <MudText Typo="Typo.caption" Class="notes-meta-line">
+                <text>Utworzono @FormatTimestamp(Note.CreatedAt)</text>
+            </MudText>
+            @if (HasDistinctEditTimestamp)
+            {
+                <MudText Typo="Typo.caption" Class="notes-meta-line">
+                    <text>Ostatnia edycja @FormatTimestamp(Note.ModifiedAt)</text>
+                </MudText>
+            }
+            <TagChips Tags="Note.Tags" StackClass="mt-2"/>
+        </MudStack>
+        <MudStack Row="true" Spacing="0">
+            @if (ShowRestoreButton)
+            {
+                <MudTooltip Text="@AppLabels.NoteRestore">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Restore"
+                                   Size="Size.Small"
+                                   Color="Color.Success"
+                                   data-testid="note-restore"
+                                   OnClick="() => OnRestore.InvokeAsync()"
+                                   aria-label="@AppLabels.NoteRestoreAria"/>
+                </MudTooltip>
+            }
+            <MudTooltip Text="@AppLabels.NotePin">
+                <MudIconButton Icon="@(Note.IsPinned ? Icons.Material.Filled.PushPin : Icons.Material.Outlined.PushPin)"
+                               Size="Size.Small"
+                               Color="@(Note.IsPinned ? Color.Primary : Color.Default)"
+                               OnClick="() => OnTogglePinned.InvokeAsync()"
+                               aria-label="@AppLabels.NotePinAria"
+                               data-testid="note-pin"
+                               data-pinned="@(Note.IsPinned ? "true" : "false")"/>
+            </MudTooltip>
+            <MudTooltip Text="@AppLabels.ActionEdit">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit"
+                               Size="Size.Small"
+                               Color="Color.Primary"
+                               data-testid="note-edit"
+                               OnClick="OnEdit"
+                               aria-label="@AppLabels.AriaEditNote"/>
+            </MudTooltip>
+            <MudTooltip Text="@AppLabels.ActionDelete">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete"
+                               Size="Size.Small"
+                               Color="Color.Error"
+                               data-testid="note-delete"
+                               OnClick="OnDelete"
+                               aria-label="@AppLabels.AriaDeleteNote"/>
+            </MudTooltip>
+        </MudStack>
+    </MudStack>
+</MudPaper>

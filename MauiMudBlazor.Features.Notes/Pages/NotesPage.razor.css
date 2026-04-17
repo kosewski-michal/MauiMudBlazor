@@ -1,0 +1,12 @@
+/* Filter: vertical rhythm; avoid horizontal scroll on narrow screens */
+.notes-filter-tags {
+    min-width: 0;
+}
+
+@media (max-width: 899px) {
+    .notes-filter-predefined,
+    .notes-filter-custom {
+        justify-content: flex-start;
+    }
+}
+

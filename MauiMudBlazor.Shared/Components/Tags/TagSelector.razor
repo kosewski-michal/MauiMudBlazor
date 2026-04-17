@@ -1,0 +1,28 @@
+<MudStack Spacing="2" Class="dev-wm-host">
+    <DevWatermark Name="TagSelector" />
+    @if (ShowCaption)
+    {
+        <MudText Typo="Typo.caption" Class="mb-2" Color="Color.Secondary">@Caption</MudText>
+    }
+
+    @if (Mode == TagSelectorMode.Filter)
+    {
+        <TagSelectorFilterPanel IsFilterTagSelected="@(l => _filterTags.Contains(l))"
+                                OnFilterTagToggle="HandleFilterTagToggle"
+                                CustomTagLabels="@(GetCustomTags().ToList())"
+                                CategoryFilter="@CategoryFilter"/>
+    }
+    else
+    {
+        <TagSelectorEditPanel PredefinedSelected="_selectedTags"
+                              OnPredefinedToggle="HandleToggleTag"
+                              CustomTags="_customTags"
+                              OnCustomTagRemove="RemoveCustomTagAsync"
+                              TagInput="_tagInput"
+                              TagInputChanged="OnTagInputChangedHandler"
+                              OnAddClick="TryAddTagAsync"
+                              OnTagKeyDown="OnTagKeyDown"
+                              CategoryFilter="@CategoryFilter"
+                              AllowCustomTags="AllowCustomTags"/>
+    }
+</MudStack>

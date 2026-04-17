@@ -1,0 +1,21 @@
+@if (!Items.Any())
+{
+    <MudText Class="pa-4 dev-wm-host" Color="Color.Secondary">
+        <DevWatermark Name="TodoTable" />@NoRecordsMessage</MudText>
+}
+else
+{
+    <MudStack Spacing="2" Class="w-100 dev-wm-host">
+        <DevWatermark Name="TodoTable" />
+
+        @foreach (var item in VisibleItems)
+        {
+            <TodoRow @key="item.Id"
+                     Item="item"
+                     OnDoneChanged="HandleDoneChanged"
+                     OnEdit="HandleEdit"
+                     OnDelete="HandleDelete"/>
+        }
+
+    </MudStack>
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+    <title>Misja Ogarnij Życie</title>
+    <base href="/"/>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet"/>
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet"/>
+    <link href="css/app.css" rel="stylesheet"/>
+    <link href="css/map.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- TODO: może tu powinny być bindowane wszystkie css -->
+    <link href="MauiMudBlazor.App.styles.css" rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="favicon.png"/>
+</head>
+
+<body>
+<div id="app">
+    <style>
+            .welcome-container {
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: #5d4a66;
+                text-align: center;
+            }
+
+            .journal-icon {
+                font-size: 80px;
+                margin-bottom: 20px;
+                filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+                animation: float 3s ease-in-out infinite;
+            }
+
+            .title-text {
+                font-size: 2.5rem;
+                font-weight: bold;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                margin-bottom: 10px;
+                text-shadow: 1px 1px 0px white;
+            }
+
+            .subtitle-text {
+                font-style: italic;
+                font-size: 1.2rem;
+                opacity: 0.8;
+            }
+
+            .loading-dots:after {
+                content: ' .';
+                animation: dots 1.5s steps(5, end) infinite;
+            }
+
+            @keyframes float {
+                0% {
+                    transform: translateY(0px) rotate(0deg);
+                }
+
+                50% {
+                    transform: translateY(-15px) rotate(2deg);
+                }
+
+                100% {
+                    transform: translateY(0px) rotate(0deg);
+                }
+            }
+
+            @keyframes dots {
+                0%, 20% {
+                    content: '.';
+                }
+
+                40% {
+                    content: '..';
+                }
+
+                60% {
+                    content: '...';
+                }
+
+                80%, 100% {
+                    content: '';
+                }
+            }
+        </style>
+
+    <div class="welcome-container">
+        <div class="journal-icon">📖🪶</div>
+        <div class="title-text">Ogarnij Życie!</div>
+        <div class="subtitle-text">Przygotowuję Twój dzień<span class="loading-dots"></span></div>
+    </div>
+</div>
+
+<div id="blazor-error-ui">
+    <div class="blazor-error-title">Wystąpił nieoczekiwany błąd.</div>
+    <textarea id="blazor-error-details" readonly></textarea>
+    <div class="blazor-error-actions">
+        <button type="button" id="blazor-error-copy">Kopiuj</button>
+        <a href="" class="reload">Przeładuj</a>
+        <a class="dismiss">Zamknij</a>
+    </div>
+</div>
+
+<script src="js/blazorErrorDetails.js"></script>
+<script src="_content/MudBlazor/MudBlazor.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="js/mapInterop.js?v=8"></script>
+<script src="_framework/blazor.webview.js" autostart="false"></script>
+</body>
+
+</html>

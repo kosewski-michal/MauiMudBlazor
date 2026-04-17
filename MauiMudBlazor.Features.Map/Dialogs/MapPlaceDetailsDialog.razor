@@ -1,0 +1,76 @@
+@using MauiMudBlazor.Features.Map.Helpers
+@using MauiMudBlazor.Features.Map.Models
+@using MauiMudBlazor.Features.Map.Services
+@using MauiMudBlazor.Shared.Common
+
+<MudDialog ContentClass="map-place-details-dialog">
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+            @if (Place.Details.IsStarred)
+            {
+                <MudIcon Icon="@Icons.Material.Filled.Star" Color="Color.Warning" Size="Size.Small" />
+            }
+            @if (Place.IsBase)
+            {
+                <MudIcon Icon="@Icons.Material.Filled.Home" Color="Color.Info" Size="Size.Small" />
+            }
+            <MudText Typo="Typo.h6">@Place.Name</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <div class="map-place-details-scroll dev-wm-host">
+            <DevWatermark Name="MapPlaceDetailsDialog" />
+            <MapPlaceDetailContent Place="Place"
+                                   ShowTitle="false"
+                                   ShowSectionHeaders="true"
+                                   ShowEmptyDescription="true"
+                                   ShowCoordinates="true"
+                                   PhotoSize="120"
+                                   PhotoLimit="20" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@AppLabels.DialogCancel</MudButton>
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="DeleteAsync">@AppLabels.MapDeletePlace</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Edit">@AppLabels.MapEditPlace</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public MapPlaceViewModel Place { get; set; } = null!;
+
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+
+    [Inject] private IMapPlaceService PlaceService { get; set; } = null!;
+
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private void Edit() => MudDialog.Close(DialogResult.Ok(MapPlaceDetailsDialogResult.Edit));
+
+    private async Task DeleteAsync()
+    {
+        var confirmed = await DialogService.ShowMessageBox(
+            AppLabels.MapDeletePlace,
+            AppLabels.MapDeletePlaceConfirm,
+            yesText: AppLabels.ActionDelete,
+            cancelText: AppLabels.DialogCancel);
+
+        if (confirmed != true)
+            return;
+
+        try
+        {
+            await PlaceService.DeleteAsync(Place.Id);
+            MudDialog.Close(DialogResult.Ok(MapPlaceDetailsDialogResult.Deleted));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(string.IsNullOrWhiteSpace(ex.Message) ? AppLabels.MapOperationFailed : ex.Message, Severity.Error);
+        }
+    }
+}

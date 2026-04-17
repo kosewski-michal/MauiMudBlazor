@@ -1,0 +1,12 @@
+@using MauiMudBlazor.Features.Calendar.Models.Presentation
+
+<MudSwipeArea OnSwipeEnd="HandleWeekSwipeEnd" Style="width: 100%; height: 100%; touch-action: pan-y;" swipe-sensitivity="0.5" swipe-threshold="50" Class="dev-wm-host">
+    <DevWatermark Name="WeekView" />
+    <div class="calendar-week-view @_fadeAnimationClass" style="display: flex; flex-direction: column; gap: 4px;">
+        @foreach (var day in WeekDays)
+        {
+            <DayDetailsView Model="@CreateDayModel(day)"
+                            Callbacks="@Callbacks"/>
+        }
+    </div>
+</MudSwipeArea>

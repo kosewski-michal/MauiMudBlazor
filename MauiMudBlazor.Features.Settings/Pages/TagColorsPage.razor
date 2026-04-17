@@ -1,0 +1,140 @@
+@page "/notes/tag-colors"
+@using MauiMudBlazor.Shared.Common
+@using static Shared.Services.IconHelper
+
+<MudStack Spacing="4" Class="pa-4 dev-wm-host">
+    <DevWatermark Name="TagColorsPage" />
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="app-page-header">
+        <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.TagColorsTitle</MudText>
+        <MudMenu Icon="@Icons.Material.Filled.MoreVert" AnchorOrigin="Origin.BottomRight">
+            <MudMenuItem OnClick="OpenAllIconsDialog">@AppLabels.AllIcons</MudMenuItem>
+        </MudMenu>
+    </MudStack>
+
+    @for (var i = 0; i < _orderedTags.Count; i++)
+    {
+        var localIndex = i;
+        var label = _orderedTags[i];
+        var isFirst = i == 0;
+        var isLast = i == _orderedTags.Count - 1;
+
+        <MudPaper @key="label" Elevation="1" Class="pa-2 mb-2 mud-background-gray-light">
+            <MudStack Spacing="2">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <div @onclick="@(() => OpenIconSelectDialog(label))" style="cursor:pointer">
+                        <MudChip T="string"
+                                 Value="@label"
+                                 Text="@label"
+                                 data-testid="tag-colors-chip"
+                                 data-tag-name="@label"
+                                 Icon="@GetIcon(_pickerIcons[label])"
+                                 Size="Size.Small"
+                                 Variant="Variant.Filled"
+                                 Style="@GetPreviewChipStyle(label)"/>
+                    </div>
+
+                    <MudSpacer/>
+
+                    <div>
+                        <MudColorPicker
+                            ShowToolbar="true"
+                            Value="@_pickerColors[label]"
+                            ValueChanged="@(c => OnColorChanged(label, c))"
+                            PickerVariant="PickerVariant.Dialog"
+                            ColorPickerMode="ColorPickerMode.RGB"
+                            Margin="Margin.Dense"
+                            Variant="Variant.Text"
+                            ShowAlpha="false"
+                            Style="margin-top: 0;"/>
+                    </div>
+
+                    <MudStack Row="true" Spacing="0">
+                        <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowUp"
+                                       Size="Size.Small"
+                                       Disabled="@isFirst"
+                                       OnClick="@(() => MoveTagUp(localIndex))"
+                                       Class="pa-1"/>
+                        <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown"
+                                       Size="Size.Small"
+                                       Disabled="@isLast"
+                                       OnClick="@(() => MoveTagDown(localIndex))"
+                                       Class="pa-1"/>
+                    </MudStack>
+                </MudStack>
+
+                <MudAutocomplete T="string"
+                                 Label="@AppLabels.TagCategory"
+                                 @bind-Value="_pickerCategories[label]"
+                                 SearchFunc="SearchCategories"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense"
+                                 Clearable="true"
+                                 CoerceText="true"
+                                 CoerceValue="true"
+                                 ResetValueOnEmptyText="true"
+                                 Placeholder="@AppLabels.TagCategoryPlaceholder"/>
+            </MudStack>
+        </MudPaper>
+    }
+
+    <MudDivider Class="my-4"/>
+    <MudText Typo="Typo.h6" Style="font-weight: 700">@AppLabels.TagCategoryColorsTitle</MudText>
+
+    @if (_orderedCategoryNames.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@AppLabels.TagCategoryColorsEmpty</MudText>
+    }
+    else
+    {
+        @foreach (var categoryName in _orderedCategoryNames)
+        {
+            <MudPaper @key="@($"cat-{categoryName}")" Elevation="1" Class="pa-2 mb-2 mud-background-gray-light">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudChip T="string"
+                             Value="@categoryName"
+                             Text="@categoryName"
+                             Size="Size.Small"
+                             Variant="Variant.Filled"
+                             Style="@GetCategoryPreviewChipStyle(categoryName)"/>
+
+                    <MudSpacer/>
+
+                    <MudColorPicker
+                        ShowToolbar="true"
+                        Value="@_categoryPickerColors[categoryName]"
+                        ValueChanged="@(c => OnCategoryColorChanged(categoryName, c))"
+                        PickerVariant="PickerVariant.Dialog"
+                        ColorPickerMode="ColorPickerMode.RGB"
+                        Margin="Margin.Dense"
+                        Variant="Variant.Text"
+                        ShowAlpha="false"
+                        Style="margin-top: 0;"/>
+                </MudStack>
+            </MudPaper>
+        }
+    }
+
+    <MudStack Spacing="2" Class="mt-6">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Secondary"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   FullWidth="true"
+                   Style="text-transform: none;"
+                   data-testid="tag-colors-add-tag"
+                   OnClick="OpenAddTagDialog"
+                   Size="Size.Medium">
+            @AppLabels.AddNewTag
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Save"
+                   FullWidth="true"
+                   Style="text-transform: none;"
+                   data-testid="tag-colors-save-all"
+                   OnClick="@SaveAllChangesAsync"
+                   Size="Size.Medium">
+            @AppLabels.DialogSave
+        </MudButton>
+    </MudStack>
+</MudStack>

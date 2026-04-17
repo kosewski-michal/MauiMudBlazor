@@ -1,0 +1,146 @@
+@if (_visible)
+{
+    <div class="dashboard-celebration @GetTierClass()" aria-hidden="true">
+        <DevWatermark Name="DashboardCelebrationOverlay" />
+        <div class="dashboard-celebration-static">
+            <MudText Typo="Typo.h6">@AppLabels.DashboardCelebrationReducedMotion</MudText>
+        </div>
+        <div class="dashboard-celebration-particles">
+            @foreach (var leaf in _leaves)
+            {
+                <span class="dashboard-leaf" style="@leaf.Style">@leaf.Symbol</span>
+            }
+            @if (Score >= 1)
+            {
+                @foreach (var note in _notes)
+                {
+                    <span class="dashboard-note" style="@note.Style">@note.Symbol</span>
+                }
+            }
+            @if (Score >= 3)
+            {
+                @foreach (var piece in _confetti)
+                {
+                    <span class="dashboard-confetti @piece.Class" style="@piece.Style"></span>
+                }
+                <span class="dashboard-fanfare">🎺</span>
+            }
+            @if (Score >= 6)
+            {
+                <span class="dashboard-fanfare dashboard-fanfare-alt">🎉</span>
+                @foreach (var piece in _confettiBurst)
+                {
+                    <span class="dashboard-confetti dashboard-confetti-burst @piece.Class" style="@piece.Style"></span>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private int Score { get; set; }
+    private bool _visible;
+    private readonly List<ParticleStyle> _leaves = [];
+    private readonly List<ParticleStyle> _notes = [];
+    private readonly List<ConfettiStyle> _confetti = [];
+    private readonly List<ConfettiStyle> _confettiBurst = [];
+    private CancellationTokenSource? _hideCts;
+
+    public async Task PlayAsync(int score)
+    {
+        _hideCts?.Cancel();
+        Score = score;
+        BuildParticles();
+        _visible = true;
+        await InvokeAsync(StateHasChanged);
+
+        _hideCts = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(3800, _hideCts.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        _visible = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string GetTierClass() => Score switch
+    {
+        0 => "tier-leaves",
+        <= 2 => "tier-light",
+        <= 5 => "tier-fanfare",
+        _ => "tier-grand"
+    };
+
+    private void BuildParticles()
+    {
+        _leaves.Clear();
+        _notes.Clear();
+        _confetti.Clear();
+        _confettiBurst.Clear();
+
+        var leafCount = Score == 0 ? 12 : 6;
+        var leafSymbols = new[] { "🍃", "🍂", "🌿" };
+        for (var i = 0; i < leafCount; i++)
+        {
+            _leaves.Add(new ParticleStyle
+            {
+                Symbol = leafSymbols[i % leafSymbols.Length],
+                Style = $"left:{Random.Shared.Next(0, 100)}%;animation-delay:{Random.Shared.Next(0, 2000)}ms;animation-duration:{3 + Random.Shared.NextDouble() * 2:F1}s;"
+            });
+        }
+
+        if (Score is >= 1 and <= 2)
+        {
+            var noteSymbols = new[] { "♪", "♫", "★" };
+            for (var i = 0; i < 6; i++)
+            {
+                _notes.Add(new ParticleStyle
+                {
+                    Symbol = noteSymbols[i % noteSymbols.Length],
+                    Style = $"left:{Random.Shared.Next(10, 90)}%;animation-delay:{Random.Shared.Next(0, 1500)}ms;"
+                });
+            }
+        }
+
+        if (Score >= 3)
+        {
+            for (var i = 0; i < 24; i++)
+            {
+                _confetti.Add(new ConfettiStyle
+                {
+                    Class = $"c{i % 5}",
+                    Style = $"left:{Random.Shared.Next(0, 100)}%;animation-delay:{Random.Shared.Next(0, 1200)}ms;"
+                });
+            }
+        }
+
+        if (Score >= 6)
+        {
+            for (var i = 0; i < 18; i++)
+            {
+                _confettiBurst.Add(new ConfettiStyle
+                {
+                    Class = $"c{i % 5}",
+                    Style = $"left:{Random.Shared.Next(0, 100)}%;animation-delay:{Random.Shared.Next(200, 1800)}ms;"
+                });
+            }
+        }
+    }
+
+    private sealed class ParticleStyle
+    {
+        public string Symbol { get; init; } = string.Empty;
+        public string Style { get; init; } = string.Empty;
+    }
+
+    private sealed class ConfettiStyle
+    {
+        public string Class { get; init; } = string.Empty;
+        public string Style { get; init; } = string.Empty;
+    }
+}

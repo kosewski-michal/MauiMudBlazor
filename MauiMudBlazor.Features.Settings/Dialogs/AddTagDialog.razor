@@ -1,0 +1,40 @@
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="w-100 calendar-event-dialog-header">
+            <MudTooltip Text="@AppLabels.DialogCancel">
+                <MudIconButton Icon="@Icons.Material.Filled.Close"
+                               Style="margin-left: -0.5rem"
+                               OnClick="Cancel"
+                               aria-label="@AppLabels.DialogCancel"/>
+            </MudTooltip>
+            <MudText Typo="Typo.h6" Class="calendar-event-dialog-title">
+                @AppLabels.AddNewTag
+            </MudText>
+            <MudButton Color="Color.Primary"
+                       Class="calendar-event-dialog-save"
+                       data-testid="add-tag-submit"
+                       OnClick="Submit">@AppLabels.ActionAdd</MudButton>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3" Class="dev-wm-host">
+            <DevWatermark Name="AddTagDialog" />
+            <MudTextField T="string"
+                          Label="@AppLabels.TagNameLabel"
+                          @bind-Value="_newTagName"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          AutoFocus="true"/>
+            <MudAutocomplete T="string"
+                             Label="@AppLabels.TagCategory"
+                             @bind-Value="_newTagCategory"
+                             SearchFunc="SearchCategories"
+                             Variant="Variant.Outlined"
+                             Clearable="true"
+                             CoerceText="true"
+                             CoerceValue="true"
+                             ResetValueOnEmptyText="true"
+                             Placeholder="@AppLabels.TagCategoryPlaceholder"/>
+        </MudStack>
+    </DialogContent>
+</MudDialog>

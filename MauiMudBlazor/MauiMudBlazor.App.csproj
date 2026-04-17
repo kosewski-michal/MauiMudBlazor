@@ -1,0 +1,131 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFrameworks>net10.0-windows10.0.19041.0;net10.0-android</TargetFrameworks> 
+        <!-- <TargetFrameworks>$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks> -->
+        <!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
+        <!-- <TargetFrameworks>$(TargetFrameworks);net8.0-tizen</TargetFrameworks> -->
+
+        <!-- Note for MacCatalyst:
+            The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
+            When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.
+            The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
+            either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
+        <!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
+
+        <OutputType>Exe</OutputType>
+        <RootNamespace>MauiMudBlazor</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <WindowsPackageType>None</WindowsPackageType>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+        <PreferredUILang>en-US</PreferredUILang>
+
+        <!-- Build optimizations -->
+        <BuildInParallel>true</BuildInParallel>
+        <MaxCpuCount>12</MaxCpuCount>
+        <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+        <RunAnalyzersDuringCompilation>false</RunAnalyzersDuringCompilation>
+        <DebugType>none</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+        <!-- Display name -->
+        <ApplicationTitle>Misja Ogarnij Życie</ApplicationTitle>
+
+        <!-- App Identifier -->
+        <ApplicationId>com.kosewskim.misjaogarnijzycie</ApplicationId>
+
+        <!-- Versions: change with every build.
+             Display version must be exactly 3 numeric parts; each part and the Windows
+             package revision must stay <= 65535. Android versionCode is a separate integer. -->
+        <_VerDate>$([System.DateTime]::Now.ToString("yy"))$([System.String]::Format("{0:000}", $([System.DateTime]::Now.DayOfYear)))</_VerDate>
+        <_VerTime>$([System.DateTime]::Now.ToString("HHmm"))</_VerTime>
+        <ApplicationDisplayVersion>1.$(_VerDate).$(_VerTime)</ApplicationDisplayVersion>
+        <ApplicationVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">$(_VerDate)$(_VerTime)</ApplicationVersion>
+        <ApplicationVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'">$(_VerTime)</ApplicationVersion>
+
+        <AndroidSdkDirectory Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(AndroidSdkDirectory)' == '' and Exists('C:\Android\android-sdk')">C:\Android\android-sdk</AndroidSdkDirectory>
+
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">14.2</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">14.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+        <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
+
+        <!-- WyĹ‚Ä…cz trimming dla Androida - wymusza kopiowanie wszystkich DLL w tym Blazicons.FontAwesome -->
+        <PublishTrimmed Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">false</PublishTrimmed>
+        <RunAOTCompilation Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">false</RunAOTCompilation>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- App Icon -->
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" />
+
+        <!-- Splash Screen -->
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#3c0081" BaseSize="128,128" />
+
+        <!-- Images -->
+        <MauiImage Include="Resources\Images\*" />
+        <MauiImage Update="Resources\Images\dotnet_bot.svg" BaseSize="168,208" />
+
+        <!-- Custom Fonts -->
+        <MauiFont Include="Resources\Fonts\*" />
+
+        <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AndroidResource Remove=".template.config\**" />
+      <Compile Remove=".template.config\**" />
+      <Content Remove=".template.config\**" />
+      <EmbeddedResource Remove=".template.config\**" />
+      <MauiXaml Remove=".template.config\**" />
+      <None Remove=".template.config\**" />
+      <None Include="linker.xml" />
+    </ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+		<PackageReference Include="Microsoft.Maui.Controls" />
+		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
+		<PackageReference Include="Microsoft.Extensions.Http" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+		<PackageReference Include="MudBlazor" />
+		<PackageReference Include="Plugin.Maui.Audio" />
+		<PackageReference Include="Plugin.LocalNotification" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" />
+		<PackageReference Include="System.Drawing.Common" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\MauiMudBlazor.Shared\MauiMudBlazor.Shared.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.UI\MauiMudBlazor.UI.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Data\MauiMudBlazor.Data.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Services\MauiMudBlazor.Services.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Calendar\MauiMudBlazor.Features.Calendar.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Notes\MauiMudBlazor.Features.Notes.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Todos\MauiMudBlazor.Features.Todos.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Settings\MauiMudBlazor.Features.Settings.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Summary\MauiMudBlazor.Features.Summary.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Astronomy\MauiMudBlazor.Features.Astronomy.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Dashboard\MauiMudBlazor.Features.Dashboard.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Test\MauiMudBlazor.Features.Test.csproj" />
+	  <ProjectReference Include="..\MauiMudBlazor.Features.Map\MauiMudBlazor.Features.Map.csproj" />
+	</ItemGroup>
+
+</Project>
+
+
+

@@ -1,0 +1,16 @@
+.weather-svg-panel {
+    overflow: hidden;
+}
+
+.weather-svg-wrap {
+    width: 100%;
+    line-height: 0;
+}
+
+.weather-svg-wrap ::deep svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: 360px;
+}

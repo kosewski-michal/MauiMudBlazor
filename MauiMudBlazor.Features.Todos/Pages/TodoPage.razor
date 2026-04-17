@@ -1,0 +1,53 @@
+@page "/todo"
+@using MauiMudBlazor.Features.Todos.Components
+@using MauiMudBlazor.Features.Todos.Components.Filtering
+@using MauiMudBlazor.Features.Todos.Components.Table
+@using MauiMudBlazor.Shared.Common
+
+@* --- Header --- *@
+<div class="dev-wm-host">
+    <DevWatermark Name="TodoPage" />
+    <TodoHeader ShowArchived="@_showArchived"
+            OnShowArchivedTasks="ShowArchivedTasks"
+            OnShowCurrentTasks="ShowCurrentTasks"
+            OnAddTask="@(() => OpenTodoDialog(null))"/>
+</div>
+
+@* --- Filters and Search --- *@
+<TodoFilter FilterTags="_filterTags"
+            @bind-SearchString="_searchString"
+            SortField="@_sortField"
+            SortFieldChanged="@OnSortFieldChanged"
+            SortDescending="@_sortDescending"
+            SortDescendingChanged="@OnSortDescendingChanged"
+            OnFilterTagsChanged="OnFilterTagsChanged"
+            OnClearTagFilter="ClearTagFilter"/>
+
+@* --- Todo list --- *@
+<MudText Typo="Typo.h6" Class="mt-2 mb-2">
+    @AppLabels.TodoTodo (@OrderedPending.Count())
+</MudText>
+<div data-testid="todo-pending-section">
+<TodoTable Items="OrderedPending"
+           NoRecordsMessage="@AppLabels.TodoNoTasks"
+           RowFilter="RowFilter"
+           OnDoneChanged="HandleTodoDoneChanged"
+           OnEdit="HandleTodoEdit"
+           OnDelete="HandleTodoDelete"/>
+</div>
+
+<MudDivider Class="my-4"/>
+
+@* --- Todo list ended --- *@
+<MudText Typo="Typo.h6" Class="mb-2">
+    @AppLabels.TodoCompleted
+</MudText>
+<div data-testid="todo-completed-section">
+<TodoTable Items="OrderedCompleted"
+           ShowCreatedDate="true"
+           NoRecordsMessage="@AppLabels.TodoNoCompletedTasks"
+           RowFilter="RowFilter"
+           OnDoneChanged="HandleTodoDoneChanged"
+           OnEdit="HandleTodoEdit"
+           OnDelete="HandleTodoDelete"/>
+</div>

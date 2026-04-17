@@ -1,0 +1,30 @@
+@using MauiMudBlazor.Shared.Common
+
+@if (!Items.Any())
+{
+    <MudText Class="pa-4 dev-wm-host" Color="Color.Secondary">
+        <DevWatermark Name="MicroHabitTable" />@NoRecordsMessage</MudText>
+}
+else
+{
+    <MudStack Spacing="2" Class="w-100 dev-wm-host">
+        <DevWatermark Name="MicroHabitTable" />
+        @for (var i = 0; i < VisibleItemsList.Count; i++)
+        {
+            var item = VisibleItemsList[i];
+            var isFirst = i == 0;
+            var isLast = i == VisibleItemsList.Count - 1;
+
+            <MicroHabitRow @key="item.Id"
+                           Item="item"
+                           ShowReorder="ShowReorder"
+                           IsFirst="isFirst"
+                           IsLast="isLast"
+                           OnDoneChanged="HandleDoneChanged"
+                           OnEdit="HandleEdit"
+                           OnDelete="HandleDelete"
+                           OnMoveUp="HandleMoveUp"
+                           OnMoveDown="HandleMoveDown"/>
+        }
+    </MudStack>
+}

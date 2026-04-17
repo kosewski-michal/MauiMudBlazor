@@ -1,0 +1,15 @@
+@using MauiMudBlazor.Features.Astronomy.Helpers
+
+@if (Forecast is not null && Forecast.Hourly.Count > 0 && _svgMarkup is not null)
+{
+    <MudPaper Class="pa-3 info-tile weather-svg-panel mb-3 dev-wm-host" Outlined="true">
+        <DevWatermark Name="WeatherHourlySvgView" />
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap" Class="mb-2">
+            <MudIcon Icon="@Icons.Material.Filled.Image" Color="Color.Primary" Size="Size.Small" />
+            <MudText Typo="Typo.subtitle2" Color="Color.Primary">@AppLabels.SunMoonWeatherSvgTitle</MudText>
+        </MudStack>
+        <div class="weather-svg-wrap" role="img" aria-label="@AppLabels.SunMoonWeatherSvgAria">
+            @_svgMarkup
+        </div>
+    </MudPaper>
+}

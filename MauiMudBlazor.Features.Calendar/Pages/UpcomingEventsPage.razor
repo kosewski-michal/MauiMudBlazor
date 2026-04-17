@@ -1,0 +1,78 @@
+@page "/upcoming-events"
+@using MauiMudBlazor.Data.Entities
+@using MauiMudBlazor.Shared.Common
+
+<div class="upcoming-events-container dev-wm-host">
+    <DevWatermark Name="UpcomingEventsPage" />
+    <MudPaper @key="@($"{_filterFromDate}_{_filterToDate}")" Class="@($"pa-4 {_slideAnimationClass}")" Elevation="2" @ontouchstart="OnTouchStart" @ontouchend="OnTouchEnd">
+        <MudStack Spacing="3">
+    <MudStack Row="true"
+              AlignItems="AlignItems.Start"
+              Justify="Justify.SpaceBetween"
+              Spacing="2"
+              Class="app-page-header">
+        <MudText Typo="Typo.h5" Class="app-page-title">
+            @AppLabels.UpcomingEventsTitle
+        </MudText>
+        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="app-page-header-actions">
+            <MudChip T="string" Color="Color.Secondary" Size="Size.Small">@TotalEvents</MudChip>
+            <MudTooltip Text="@AppLabels.CalendarAddEvent">
+                <MudIconButton Icon="@Icons.Material.Filled.Add"
+                               Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               data-testid="upcoming-events-add-event"
+                               aria-label="@AppLabels.CalendarAddEvent"
+                               OnClick="@(() => OpenEventDialogAsync())"/>
+            </MudTooltip>
+            <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                <ActivatorContent>
+                    <MudIconButton Icon="@Icons.Material.Filled.MoreVert"
+                                   aria-label="@AppLabels.ShowRecurringEvents"/>
+                </ActivatorContent>
+                <ChildContent>
+                    <MudMenuItem OnClick="ToggleShowRecurring">
+                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                            <MudIcon Icon="@(_showRecurring ? Icons.Material.Filled.Check : null)" Size="Size.Small"/>
+                            <MudText>@AppLabels.ShowRecurringEvents</MudText>
+                        </MudStack>
+                    </MudMenuItem>
+                </ChildContent>
+            </MudMenu>
+        </MudStack>
+    </MudStack>
+
+    <MudStack Row="true" Spacing="1">
+        <MudDatePicker Label="@AppLabels.DateFrom"
+                       Variant="Variant.Outlined"
+                       @bind-date="@_filterFromDate"
+                       @bind-date:after="HandleDateFilterChanged"
+                       PickerVariant="PickerVariant.Dialog"/>
+
+        <MudDatePicker Label="@AppLabels.DateTo"
+                       Variant="Variant.Outlined"
+                       @bind-date="@_filterToDate"
+                       @bind-date:after="HandleDateFilterChanged"
+                       PickerVariant="PickerVariant.Dialog"/>
+    </MudStack>
+
+    @if (_calendarData.EventsByDay.Any())
+    {
+        @foreach (var (day, _) in _calendarData.EventsByDay.OrderBy(kvp => kvp.Key))
+        {
+            <DayDetailsView Model="@GetDayDetailsModel(day)"
+                            Callbacks="@GetCallbacks()"/>
+        }
+    }
+    else
+    {
+        <MudText Typo="Typo.body1"
+                 Color="Color.Secondary"
+                 Align="Align.Center"
+                 Class="py-4"
+                 Style="opacity: 0.6;">
+            @AppLabels.UpcomingEventsEmpty
+        </MudText>
+    }
+    </MudStack>
+    </MudPaper>
+</div>

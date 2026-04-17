@@ -1,0 +1,50 @@
+@using MauiMudBlazor.Shared.Common
+<MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" Class="mb-3 dev-wm-host">
+    <DevWatermark Name="TagSelectorEditPanel" />
+    @foreach (var tagLabel in GetVisibleTags())
+    {
+        var isSelected = PredefinedSelected.Contains(tagLabel, StringComparer.OrdinalIgnoreCase);
+        <MudChip T="bool"
+                 OnClick="@(() => OnPredefinedToggle.InvokeAsync(tagLabel))"
+                 Variant="@(isSelected ? Variant.Filled : Variant.Outlined)"
+                 Style="@(isSelected ? TagColors.GetChipStyle(tagLabel) : $"border-color: {TagColors.GetHexForTag(tagLabel)}; color: {TagColors.GetHexForTag(tagLabel)};")"
+                 Class="mr-2"
+                 data-tag-name="@tagLabel">
+            @if (!string.IsNullOrEmpty(TagColors.GetIcon(tagLabel)))
+            {
+                <MudIcon Icon="@TagColors.GetIcon(tagLabel)" Size="Size.Small" Class="mr-1"/>
+            }
+            @tagLabel
+        </MudChip>
+    }
+</MudStack>
+
+@if (AllowCustomTags)
+{
+    <TagChips Tags="CustomTags"
+              Closable="true"
+              OnChipClose="OnCustomTagRemove"
+              Spacing="2"/>
+
+    <MudStack Row="true"
+              Spacing="1"
+              AlignItems="AlignItems.Center"
+              Class="tag-selector-field-with-add">
+        <MudTextField Value="@TagInput"
+                      ValueChanged="@TagInputChanged"
+                      Class="tag-selector-input"
+                      Placeholder="@AppLabels.TagComposerCustomTagPlaceholder"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Immediate="true"
+                      OnKeyDown="OnTagKeyDown"
+                      aria-label="@AppLabels.TagAriaCustomTagInput"/>
+        <MudTooltip Text="@AppLabels.TagComposerAddTag">
+            <MudIconButton Icon="@Icons.Material.Outlined.Add"
+                           Size="Size.Small"
+                           Color="Color.Primary"
+                           OnClick="OnAddClick"
+                           aria-label="@AppLabels.TagAriaAddCustomTag"/>
+        </MudTooltip>
+    </MudStack>
+}

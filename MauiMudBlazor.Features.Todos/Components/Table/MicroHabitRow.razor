@@ -1,0 +1,130 @@
+@using MauiMudBlazor.Shared.Common
+@using Color = MudBlazor.Color
+
+<MudPaper Elevation="0"
+          Class="todo-row pa-3 dev-wm-host"
+          data-testid="micro-habit-row"
+          data-task-name="@Item.TaskName"
+          Style="@GetRowStyle()">
+    <DevWatermark Name="MicroHabitRow" />
+
+    <MudStack Row="true"
+              AlignItems="AlignItems.Center"
+              Justify="Justify.SpaceBetween">
+
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+
+            @if (ShowReorder)
+            {
+                <MudStack Row="true" Spacing="0">
+                    <MudTooltip Text="@AppLabels.MicroHabitMoveUp">
+                        <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowUp"
+                                       Size="Size.Small"
+                                       Disabled="@IsFirst"
+                                       OnClick="HandleMoveUp"
+                                       Class="pa-1"/>
+                    </MudTooltip>
+                    <MudTooltip Text="@AppLabels.MicroHabitMoveDown">
+                        <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown"
+                                       Size="Size.Small"
+                                       Disabled="@IsLast"
+                                       OnClick="HandleMoveDown"
+                                       Class="pa-1"/>
+                    </MudTooltip>
+                </MudStack>
+            }
+
+            <MudCheckBox T="bool"
+                         @key="Item.Id"
+                         Value="Item.IsDone"
+                         ValueChanged="HandleStatusChanged"
+                         Color="Color.Success"
+                         Size="Size.Small"/>
+
+            <MudText Class="@TaskClass"
+                     Typo="Typo.body1">
+                @Item.TaskName
+            </MudText>
+
+        </MudStack>
+
+        <MudStack Row="true"
+                  AlignItems="AlignItems.Center"
+                  Spacing="1"
+                  Class="todo-actions">
+
+            <MudTooltip Text="@RenewalIntervalLabel">
+                <MudStack Row="true"
+                          Spacing="0"
+                          AlignItems="AlignItems.Center"
+                          Class="micro-habit-renewal"
+                          data-testid="micro-habit-renewal">
+                    <MudIcon Icon="@Icons.Material.Filled.EventRepeat"
+                             Size="Size.Small"
+                             Color="Color.Info"/>
+                    @if (Item.RenewalIntervalDays > 1)
+                    {
+                        <MudText Typo="Typo.caption" Class="micro-habit-renewal-n">
+                            @Item.RenewalIntervalDays
+                        </MudText>
+                    }
+                </MudStack>
+            </MudTooltip>
+
+            <MudChip T="string"
+                     Size="Size.Small"
+                     Color="@GetPriorityColor()"
+                     Variant="Variant.Filled">
+                @GetPriorityLabel()
+            </MudChip>
+
+            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                           Size="Size.Small"
+                           OnClick="HandleEdit"/>
+
+            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                           Color="Color.Error"
+                           Size="Size.Small"
+                           data-testid="micro-habit-delete"
+                           OnClick="HandleDelete"/>
+
+        </MudStack>
+
+    </MudStack>
+
+    <MudStack Row="true"
+              Justify="Justify.SpaceBetween"
+              AlignItems="AlignItems.Center"
+              Class="mt-2">
+
+        <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
+            @foreach (var tag in Item.Tags)
+            {
+                <MudChip T="string"
+                         @key="tag"
+                         Size="Size.Small"
+                         Variant="Variant.Filled"
+                         Style="@TagColors.GetChipStyle(tag)"
+                         Icon="@TagColors.GetIcon(tag)">
+                    @tag
+                </MudChip>
+            }
+        </MudStack>
+
+        <MudStack AlignItems="AlignItems.End" Spacing="0">
+            @if (!string.IsNullOrEmpty(TimeWindowDisplay))
+            {
+                <MudText Class="todo-date" Typo="Typo.caption">
+                    @TimeWindowDisplay
+                </MudText>
+            }
+            @if (!string.IsNullOrEmpty(RenewalStatusLabel))
+            {
+                <MudText Class="todo-date" Typo="Typo.caption" Color="Color.Secondary">
+                    @RenewalStatusLabel
+                </MudText>
+            }
+        </MudStack>
+
+    </MudStack>
+</MudPaper>

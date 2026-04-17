@@ -1,0 +1,137 @@
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Components
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="w-100 calendar-event-dialog-header" @onkeydown="HandleKeyDown">
+            <MudTooltip Text="@AppLabels.DialogCancel">
+                <MudIconButton Icon="@Icons.Material.Filled.Close"
+                               Style="margin-left: -0.5rem"
+                               OnClick="CancelAsync"
+                               aria-label="@AppLabels.DialogCancel"/>
+            </MudTooltip>
+            <MudText Typo="Typo.h6" Class="calendar-event-dialog-title">
+                @(_viewModel.EditingEventId.HasValue ? AppLabels.EventDialogEditTitle : AppLabels.EventDialogTitle)
+            </MudText>
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       Class="calendar-event-dialog-save"
+                       data-testid="calendar-event-save"
+                       OnClick="SubmitAsync">@AppLabels.DialogSave</MudButton>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form">
+        <MudStack Spacing="3" Class="dev-wm-host" @onkeydown="HandleKeyDown">
+            <DevWatermark Name="CalendarEventDialog" />
+
+            @* Removed unnecessary T="string" (Blazor infers it from _viewModel.Title) and added AutoFocus *@
+            <MudTextField T="string"
+                          Value="@_viewModel.Title"
+                          ValueChanged="OnTitleChanged"
+                          Label="@AppLabels.EventTitle"
+                          Variant="Variant.Outlined"
+                          Required="true"
+                          RequiredError="@AppLabels.EventTitleRequiredError"
+                          Immediate="true"
+                          FullWidth="true"
+                          AutoFocus="true"
+                          data-testid="calendar-event-title"/>
+
+            <MudTextField @bind-Value="_viewModel.Description"
+                          Label="@AppLabels.EventDescriptionOptional"
+                          Variant="Variant.Outlined"
+                          Lines="3"
+                          Immediate="true"
+                          FullWidth="true"/>
+
+            <MudSwitch @bind-Value="_viewModel.IsAllDay"
+                       Label="@AppLabels.EventAllDay"
+                       Color="Color.Primary"/>
+
+            <MudSwitch @bind-Value="_viewModel.IsRecurringAnnual"
+                       Label="@AppLabels.EventYearlyRecurring"
+                       Color="Color.Primary"/>
+
+            <MudExpansionPanel @bind-Expanded="_viewModel.IsWeeklyRepeatExpanded">
+                <TitleContent>
+                    <MudText Typo="Typo.body1">@AppLabels.EventRepeatFollowingWeeks</MudText>
+                </TitleContent>
+                <ChildContent>
+                    <MudNumericField @bind-Value="_viewModel.WeeklyRepeatCount"
+                                     Label="@AppLabels.EventWeeklyRepeatCount"
+                                     Min="0"
+                                     Max="10"
+                                     Step="1"
+                                     Variant="Variant.Outlined"
+                                     HideSpinButtons="false"
+                                     FullWidth="true"/>
+                    <MudText Typo="Typo.caption" Color="Color.Tertiary" Class="mt-2">
+                        @AppLabels.EventWeeklyRepeatHint
+                    </MudText>
+                </ChildContent>
+            </MudExpansionPanel>
+
+            @if (!_viewModel.IsAllDay)
+            {
+                <MudStack Row="true" Spacing="2">
+                    <MudStack Row="true" Spacing="1" Style="flex:1;">
+                        <MudTimePicker @bind-Time="_viewModel.StartTime"
+                                       Label="@AppLabels.EventFrom"
+                                       Variant="Variant.Outlined"
+                                       Style="flex:1;"/>
+                        <MudStack Spacing="0" Style="margin-left: 8px;" AlignItems="AlignItems.Center">
+                            <MudIconButton Icon="@Icons.Material.Filled.Add"
+                                           OnClick="() => AdjustStartTime(15)"
+                                           Size="Size.Small"
+                                           Color="Color.Primary"
+                                           title="@AppLabels.AddFifteenMinutes"/>
+                            <MudIconButton Icon="@Icons.Material.Filled.Remove"
+                                           OnClick="() => AdjustStartTime(-15)"
+                                           Size="Size.Small"
+                                           Color="Color.Primary"
+                                           title="@AppLabels.SubtractFifteenMinutes"/>
+                        </MudStack>
+                    </MudStack>
+
+                    <MudStack Row="true" Spacing="1" Style="flex:1;">
+                        <MudTimePicker @bind-Time="_viewModel.EndTime"
+                                       Label="@AppLabels.EventToOptional"
+                                       Variant="Variant.Outlined"
+                                       Style="flex:1;"/>
+                        <MudStack Spacing="0" Style="margin-left: 8px;" AlignItems="AlignItems.Center">
+                            <MudIconButton Icon="@Icons.Material.Filled.Add"
+                                           OnClick="() => AdjustEndTime(15)"
+                                           Size="Size.Small"
+                                           Color="Color.Primary"
+                                           title="@AppLabels.AddFifteenMinutes"/>
+                            <MudIconButton Icon="@Icons.Material.Filled.Remove"
+                                           OnClick="() => AdjustEndTime(-15)"
+                                           Size="Size.Small"
+                                           Color="Color.Primary"
+                                           title="@AppLabels.SubtractFifteenMinutes"/>
+                        </MudStack>
+                    </MudStack>
+                </MudStack>
+            }
+
+            <MudDatePicker Date="@_viewModel.SelectedDate"
+                           DateChanged="OnSelectedDateChanged"
+                           @ref="_datePicker"
+                           Label="@AppLabels.EventDate"
+                           Variant="Variant.Outlined"
+                           Required="true"
+                           RequiredError="@AppLabels.EventDateRequiredError"
+                           Editable="true"
+                           ImmediateText="true"/>
+
+            <TagComposer @bind-Tags="_viewModel.Tags" @ref="_tagComposer"/>
+
+            <ReminderSelector @bind-Reminders="_viewModel.Reminders"
+                              EventDate="_viewModel.SelectedDate"
+                              EventStartTime="@(_viewModel.IsAllDay ? null : _viewModel.StartTime)"
+                              Caption="@AppLabels.RemindersSection" />
+
+        </MudStack>
+        </MudForm>
+    </DialogContent>
+</MudDialog>

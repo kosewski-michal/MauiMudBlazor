@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <PackageReference Include="MudBlazor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MauiMudBlazor.Data\MauiMudBlazor.Data.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Services\MauiMudBlazor.Services.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Shared\MauiMudBlazor.Shared.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Calendar\MauiMudBlazor.Features.Calendar.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Notes\MauiMudBlazor.Features.Notes.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Todos\MauiMudBlazor.Features.Todos.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Settings\MauiMudBlazor.Features.Settings.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Summary\MauiMudBlazor.Features.Summary.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Astronomy\MauiMudBlazor.Features.Astronomy.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Dashboard\MauiMudBlazor.Features.Dashboard.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Test\MauiMudBlazor.Features.Test.csproj" />
+    <ProjectReference Include="..\MauiMudBlazor.Features.Map\MauiMudBlazor.Features.Map.csproj" />
+  </ItemGroup>
+
+</Project>

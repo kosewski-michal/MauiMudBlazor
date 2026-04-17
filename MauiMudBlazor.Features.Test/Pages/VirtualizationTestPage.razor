@@ -1,0 +1,83 @@
+@page "/virtualization-test"
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8 dev-wm-host">
+    <DevWatermark Name="VirtualizationTestPage" />
+
+    <MudText Typo="Typo.h5" GutterBottom="true">
+        Virtual pagination (Working)
+    </MudText>
+
+    <MudText Typo="Typo.body2" Class="mb-4">
+        Loaded total: @_totalLoaded of @TotalCount
+    </MudText>
+
+    <!-- KEY: single scroll container -->
+    <div style="height:500px; overflow-y:auto; border:2px solid var(--mud-palette-divider); border-radius:8px;">
+
+        <Virtualize ItemsProvider="LoadProducts"
+                    Context="product"
+                    ItemSize="52"
+                    OverscanCount="1">
+
+            <!-- Render  -->
+            <ChildContent>
+                <div style="padding:12px; border-bottom:1px solid #444;">
+                    @product
+                </div>
+            </ChildContent>
+
+        </Virtualize>
+
+    </div>
+    @if (_isLoading)
+    {
+        <MudText Typo="Typo.caption" Class="mt-2">Loading more data...</MudText>
+    }
+
+</MudContainer>
+
+@code {
+    private const int TotalCount = 10000;
+    private int _totalLoaded;
+    private bool _isLoading;
+
+    private async ValueTask<ItemsProviderResult<string>> LoadProducts(ItemsProviderRequest request)
+    {
+        _isLoading = true;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            Console.WriteLine($"StartIndex={request.StartIndex}, Count={request.Count}");
+
+            var start = Math.Max(0, request.StartIndex);
+            const int pageSize = 20;
+
+            await Task.Delay(120, request.CancellationToken);
+
+            if (start >= TotalCount)
+            {
+                return new ItemsProviderResult<string>(
+                    [],
+                    TotalCount
+                );
+            }
+
+            var actualCount = Math.Min(pageSize, TotalCount - start);
+
+            var items = Enumerable.Range(start, actualCount)
+                .Select(i => $"Produkt nr {i + 1} (Indeks: {i})")
+                .ToList();
+
+            _totalLoaded = Math.Max(_totalLoaded, start + items.Count);
+
+            return new ItemsProviderResult<string>(items, TotalCount);
+        }
+        finally
+        {
+            _isLoading = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+}

@@ -1,0 +1,384 @@
+.day-header {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+}
+
+.all-day-events-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.day-label {
+    min-width: 50px;
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.shared-time-grid-container {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.shared-time-grid {
+    display: flex;
+    position: relative;
+    min-width: 100%;
+}
+
+::deep .time-labels {
+    display: flex;
+    flex-direction: column;
+    min-width: 60px;
+    border-right: 1px solid var(--mud-palette-divider);
+}
+
+::deep .hour-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--mud-palette-text-secondary);
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+
+::deep .day-columns {
+    display: flex;
+    flex: 1;
+    overflow-x: auto;
+}
+
+::deep .day-column {
+    flex: 1;
+    min-width: 150px !important;
+    max-width: none !important;
+    width: 1fr !important;
+    position: relative;
+    border-right: 1px solid var(--mud-palette-divider);
+}
+
+/* Force column widths with deep selectors */
+::deep .day-column {
+    min-width: 150px !important;
+    max-width: none !important;
+    flex: 1 1 150px !important;
+}
+
+::deep .time-slots {
+    min-width: 150px !important;
+    width: 100% !important;
+}
+
+::deep .events-overlay {
+    min-width: 150px !important;
+    width: 100% !important;
+}
+
+.day-column:last-child {
+    border-right: none;
+}
+
+/* .day-column.center-day background removed - now handled via inline styles for weekend colors */
+
+::deep .time-slots {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+::deep .time-slot {
+    border-bottom: 1px solid var(--mud-palette-divider);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+::deep .time-slot:hover {
+    background-color: var(--mud-palette-action-default-hover);
+}
+
+::deep .slot-time {
+    font-size: 0.625rem;
+    color: var(--mud-palette-text-secondary);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+::deep .time-slot:hover .slot-time {
+    opacity: 1;
+}
+
+::deep .events-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+::deep .event-block {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border-radius: 4px;
+    padding: 2px 4px;
+    cursor: pointer;
+    pointer-events: all;
+    overflow: hidden;
+    z-index: 1;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-sizing: border-box;
+}
+
+::deep .event-block:hover {
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    z-index: 2;
+}
+
+::deep .event-title {
+    font-size: 0.7rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+::deep .event-description {
+    font-size: 0.6rem;
+    line-height: 1.1;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Compact view styles */
+
+::deep .shared-time-grid-container.compact-view .event-block {
+    padding: 1px 2px;
+}
+
+::deep .shared-time-grid-container.compact-view .event-title {
+    font-size: 0.6rem;
+}
+
+::deep .shared-time-grid-container.compact-view .event-description {
+    font-size: 0.55rem;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    ::deep .time-labels {
+        min-width: 35px !important;
+    }
+    
+    ::deep .hour-label {
+        font-size: 0.6rem !important;
+    }
+    
+    ::deep .day-column {
+        min-width: 130px !important;
+        max-width: none !important;
+        flex: 1 1 130px !important;
+    }
+    
+    ::deep .event-title {
+        font-size: 0.55rem !important;
+    }
+    
+    ::deep .event-description {
+        display: none !important; /* Hide descriptions on mobile for better performance */
+    }
+    
+    /* Android-specific compact view fixes */
+    ::deep .shared-time-grid-container.compact-view .event-block {
+        padding: 0px 1px !important;
+        min-height: 10px !important;
+    }
+    
+    ::deep .shared-time-grid-container.compact-view .event-title {
+        font-size: 0.5rem !important;
+        line-height: 1.0 !important;
+    }
+    
+    ::deep .shared-time-grid-container.compact-view .mud-icon-button {
+        padding: 2px !important;
+        min-width: 20px !important;
+        min-height: 20px !important;
+    }
+    
+    /* Force mobile column widths with deep selectors */
+    ::deep .day-column {
+        min-width: 130px !important;
+        max-width: none !important;
+        flex: 1 1 130px !important;
+    }
+    
+    ::deep .time-slots {
+        min-width: 130px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .events-overlay {
+        min-width: 130px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .time-labels {
+        min-width: 35px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    ::deep .time-labels {
+        min-width: 30px !important;
+    }
+    
+    ::deep .hour-label {
+        font-size: 0.55rem !important;
+    }
+    
+    ::deep .day-column {
+        min-width: 90px !important; /* 3 columns = 270px + 30px time labels = 300px total */
+        max-width: none !important;
+        flex: 1 1 90px !important;
+    }
+    
+    ::deep .event-title {
+        font-size: 0.5rem !important;
+    }
+    
+    /* Force 600px column widths with deep selectors */
+    ::deep .day-column {
+        min-width: 90px !important;
+        max-width: none !important;
+        flex: 1 1 90px !important;
+    }
+    
+    ::deep .time-slots {
+        min-width: 90px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .events-overlay {
+        min-width: 90px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .time-labels {
+        min-width: 30px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    ::deep .day-column {
+        min-width: 80px !important; /* 3 columns = 240px + 25px time labels = 265px total */
+        max-width: none !important;
+        flex: 1 1 80px !important;
+    }
+    
+    ::deep .time-labels {
+        min-width: 25px !important;
+    }
+    
+    ::deep .hour-label {
+        font-size: 0.5rem !important;
+    }
+    
+    ::deep .event-title {
+        font-size: 0.45rem !important;
+    }
+    
+    /* Force 480px column widths with deep selectors */
+    ::deep .day-column {
+        min-width: 80px !important;
+        max-width: none !important;
+        flex: 1 1 80px !important;
+    }
+    
+    ::deep .time-slots {
+        min-width: 80px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .events-overlay {
+        min-width: 80px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .time-labels {
+        min-width: 25px !important;
+    }
+}
+
+@media (max-width: 360px) {
+    ::deep .day-column {
+        min-width: 70px !important; /* 3 columns = 210px + 20px time labels = 230px total */
+        max-width: none !important;
+        flex: 1 1 70px !important;
+    }
+    
+    ::deep .time-labels {
+        min-width: 20px !important;
+    }
+    
+    ::deep .hour-label {
+        font-size: 0.45rem !important;
+    }
+    
+    ::deep .event-title {
+        font-size: 0.4rem !important;
+    }
+    
+    /* Force 360px column widths with deep selectors */
+    ::deep .day-column {
+        min-width: 70px !important;
+        max-width: none !important;
+        flex: 1 1 70px !important;
+    }
+    
+    ::deep .time-slots {
+        min-width: 70px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .events-overlay {
+        min-width: 70px !important;
+        width: 100% !important;
+    }
+    
+    ::deep .time-labels {
+        min-width: 20px !important;
+    }
+}
+
+/* All-day events mobile optimization */
+@media (max-width: 768px) {
+    ::deep .all-day-events-row {
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 6px;
+    }
+    
+    ::deep .day-label {
+        min-width: auto;
+        margin-bottom: 2px;
+    }
+    
+    ::deep .event-card.all-day-event {
+        padding: 4px 6px;
+    }
+    
+    ::deep .event-card.all-day-event .mud-text {
+        font-size: 0.8rem !important;
+    }
+}

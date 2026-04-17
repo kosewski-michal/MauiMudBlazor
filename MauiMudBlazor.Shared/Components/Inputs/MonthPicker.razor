@@ -1,0 +1,81 @@
+@using System.Globalization
+@using MauiMudBlazor.Shared.Common
+<style>
+    .month-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+        padding: 8px;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    @@media (max-width: 600px) {
+        .month-grid {
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 100%;
+        }
+    }
+
+    @@media (max-width: 400px) {
+        .month-grid {
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="d-flex flex-column align-center dev-wm-host">
+    <DevWatermark Name="MonthPicker" />
+    <div class="d-flex align-center">
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                       Color="Color.Primary"
+                       OnClick="() => ChangeYear(-1)" />
+        <MudText Typo="Typo.subtitle1" Class="mx-2">@_pickerYear</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                       Color="Color.Primary"
+                       OnClick="() => ChangeYear(1)" />
+    </div>
+    <div class="month-grid">
+        @for (int i = 1; i <= 12; i++)
+        {
+            var month = i;
+            <MudButton OnClick="() => SelectMonth(month)"
+                       Variant="@(month == SelectedMonth.Month ? Variant.Filled : Variant.Text)"
+                       Color="@(month == SelectedMonth.Month ? Color.Primary : Color.Default)"
+                       Size="Size.Small">
+                @GetMonthName(month)
+            </MudButton>
+        }
+    </div>
+</div>
+
+@code {
+    private int _pickerYear = DateTime.Today.Year;
+
+    [Parameter] public DateTime SelectedMonth { get; set; }
+    [Parameter] public EventCallback<DateTime> SelectedMonthChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_pickerYear != SelectedMonth.Year)
+        {
+            _pickerYear = SelectedMonth.Year;
+        }
+    }
+
+    private void ChangeYear(int delta)
+    {
+        _pickerYear += delta;
+    }
+
+    private void SelectMonth(int month)
+    {
+        SelectedMonthChanged.InvokeAsync(new DateTime(_pickerYear, month, 1));
+    }
+
+    private string GetMonthName(int month)
+    {
+        return AppLabels.Culture.DateTimeFormat.GetAbbreviatedMonthName(month);
+    }
+}

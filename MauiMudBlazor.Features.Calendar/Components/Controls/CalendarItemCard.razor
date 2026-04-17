@@ -1,0 +1,88 @@
+@using MauiMudBlazor.Features.Calendar.Models.Data
+@using MauiMudBlazor.Features.Calendar.Models.Presentation
+<MudTooltip Text="@_presentation.Display.Tooltip" RootStyle="width:100%; min-width:0;">
+    <MudPaper Elevation="2"
+              Class="@($"{PaperClass} dev-wm-host")"
+              Style="@PaperStyle"
+              @onclick="OnEdit"
+              aria-label="@_presentation.Display.AriaLabel">
+        <DevWatermark Name="CalendarItemCard" />
+
+        <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap" AlignItems="AlignItems.Start" Class="w-100" Style="padding: 8px;">
+
+            @* Leading icon: note/task icon when no tags, or note icon next to tags *@
+            @if (_presentation.Display is { ShowLeadingIcon: true, BaseIcon: not null })
+            {
+                <MudIcon Icon="@_presentation.Display.BaseIcon" Size="Size.Small" Class="item-card-icon"/>
+            }
+
+            @* Tag icons row (when item has tags) *@
+            @if (_presentation.ShowTagsRow)
+            {
+                @if (ItemType == CalendarItemType.Todo)
+                {
+                    <MudIcon Icon="@_presentation.Display.BaseIcon" Size="Size.Small" Class="item-card-icon"/>
+                }
+
+                @foreach (var tag in _presentation.Display.Tags)
+                {
+                    <MudIcon Icon="@TagColors.GetIcon(tag)"
+                             Size="Size.Small"
+                             Style="@CalendarItemDisplayMapper.GetTagIconStyle(TagColors, _presentation.Display.Tags[0], tag)"/>
+                }
+            }
+
+            @* Content: title, note/description content, expand button *@
+            <MudStack Spacing="0" Class="item-card-content">
+                @if (!string.IsNullOrWhiteSpace(_presentation.Title))
+                {
+                    <MudText Typo="@_presentation.TitleTypo" Class="item-card-title">
+                        @_presentation.Title
+                    </MudText>
+                }
+
+                @if (_presentation.ShowFullBody)
+                {
+                    @if (IsExpanded || _presentation.Body?.Length <= 200)
+                    {
+                        <div class="item-card-body">@_presentation.Body</div>
+                    }
+                    else
+                    {
+                        <div class="item-card-body">@(_presentation.Body?[..200])...</div>
+                        <div @onclick:stopPropagation="true" class="item-card-expand-btn">
+                            <MudButton Variant="Variant.Text"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       Class="pa-0"
+                                       OnClick="ExpandClick"
+                                       EndIcon="@Icons.Material.Filled.ExpandMore">
+                            </MudButton>
+                        </div>
+                    }
+
+                    @if (IsExpanded && _presentation is { Body.Length: > 200 })
+                    {
+                        <div @onclick:stopPropagation="true" class="item-card-expand-btn">
+                            <MudButton Variant="Variant.Text"
+                                       Color="Color.Secondary"
+                                       Size="Size.Small"
+                                       Class="pa-0"
+                                       OnClick="ExpandClick"
+                                       EndIcon="@Icons.Material.Filled.ExpandLess">
+                            </MudButton>
+                        </div>
+                    }
+                }
+            </MudStack>
+
+        </MudStack>
+
+        @if (HasActions && Actions is not null)
+        {
+            <div class="item-card-actions" @onclick:stopPropagation="true">
+                @Actions
+            </div>
+        }
+    </MudPaper>
+</MudTooltip>

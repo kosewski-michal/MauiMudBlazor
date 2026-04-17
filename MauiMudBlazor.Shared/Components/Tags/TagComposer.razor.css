@@ -1,0 +1,17 @@
+.tag-composer-search {
+    width: 100%;
+}
+
+.tag-composer-search ::deep input {
+    font-size: 0.8125rem;
+}
+
+.tag-composer-field-with-add {
+    width: 160px;
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+.tag-composer-input ::deep input {
+    font-size: 0.8125rem;
+}

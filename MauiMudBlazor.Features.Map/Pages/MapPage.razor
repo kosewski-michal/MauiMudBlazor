@@ -1,0 +1,182 @@
+@page "/map"
+@using MauiMudBlazor.Features.Map.Components
+@using MauiMudBlazor.Features.Map.Models
+
+<div class="map-page-root dev-wm-host">
+    <DevWatermark Name="MapPage" />
+    @if (_pageLoading || _ioBusy || _routeLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="map-page-progress" />
+    }
+
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="pa-2 app-page-header">
+        <MudIcon Icon="@Icons.Material.Filled.Map" Color="Color.Info" Size="Size.Small" />
+        <MudText Typo="Typo.h5" Class="app-page-title">@AppLabels.MapTitle</MudText>
+        <MudSpacer />
+        @if (PlatformCapabilities.SupportsMapFileAccess)
+        {
+        <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            <ActivatorContent>
+                <MudTooltip Text="@AppLabels.MapImportExportMenu">
+                    <MudIconButton Icon="@Icons.Material.Outlined.MoreVert"
+                                   Size="Size.Small"
+                                   Disabled="_ioBusy"
+                                   data-testid="map-import-menu"
+                                   aria-label="@AppLabels.MapImportExportMenu" />
+                </MudTooltip>
+            </ActivatorContent>
+            <ChildContent>
+                <MudMenuItem OnClick="ImportDataAsync" Disabled="_ioBusy" data-testid="map-import-data">
+                    <MudIcon Icon="@Icons.Material.Outlined.Upload" Size="Size.Small" Class="mr-2" />
+                    @AppLabels.MapImportData
+                </MudMenuItem>
+                <MudMenuItem OnClick="ImportOverwriteDataAsync" Disabled="_ioBusy" data-testid="map-import-overwrite">
+                    <MudIcon Icon="@Icons.Material.Outlined.Sync" Size="Size.Small" Class="mr-2" />
+                    @AppLabels.MapImportOverwrite
+                </MudMenuItem>
+                <MudMenuItem OnClick="ExportDataAsync" Disabled="_ioBusy" data-testid="map-export-data">
+                    <MudIcon Icon="@Icons.Material.Outlined.Download" Size="Size.Small" Class="mr-2" />
+                    @AppLabels.MapExportData
+                </MudMenuItem>
+            </ChildContent>
+        </MudMenu>
+        }
+    </MudStack>
+
+    <div class="map-page-body">
+        <div class="map-side-panel">
+            <MudTabs @bind-ActivePanelIndex="_tabIndex" Rounded="true" Class="map-side-tabs px-2">
+                <MudTabPanel Text="@AppLabels.MapTabPlaces">
+                    <div class="map-tab-layout">
+                        <MapPlacesToolbar Filter="_filter"
+                                          FilterTagIds="_filterTagIds"
+                                          Countries="_countries"
+                                          Regions="_regions"
+                                          PlacesCount="_places.Count"
+                                          ActiveFilterCount="@GetActiveFilterCount()"
+                                          PickedLat="_pickedLat"
+                                          PickedLon="_pickedLon"
+                                          OnSearchChanged="OnFilterChanged"
+                                          OnCountryChanged="OnCountryChanged"
+                                          OnRegionChanged="OnRegionChanged"
+                                          OnFilterTagsChanged="OnFilterTagsChangedAsync"
+                                          OnAddPlace="AddPlaceAsync" />
+
+                        @if (_selectedPlace is not null)
+                        {
+                            <div class="map-selected-place-panel">
+                                <MapPlaceDetailContent Place="_selectedPlace"
+                                                       ShowTitle="true"
+                                                       ShowSectionHeaders="false"
+                                                       Compact="true"
+                                                       ShowNoteEditor="true"
+                                                       @bind-NoteText="_noteText"
+                                                       @bind-NoteStarred="_noteStarred"
+                                                       OnSaveNote="SaveNoteAsync"
+                                                       OnEdit="EditSelectedPlaceAsync"
+                                                       OnSetAsBase="SetSelectedAsBaseAsync"
+                                                       OnDelete="DeleteSelectedPlaceAsync"
+                                                       OnAddToTrip="@(() => AddPlaceToDraftAsync(_selectedPlace.Id))"
+                                                       OnClose="ClearSelectedPlaceAsync" />
+                            </div>
+                        }
+
+                        <div class="map-places-list-scroll">
+                            <MudStack Spacing="2">
+                                @if (_places.Count == 0)
+                                {
+                                    <MudAlert Severity="Severity.Info">@AppLabels.MapNoPlaces</MudAlert>
+                                }
+
+                                @foreach (var place in _places)
+                                {
+                                    <MapPlaceCard Place="place"
+                                                  IsSelected="@(_selectedPlaceId == place.Id)"
+                                                  OnSelect="@(() => SelectPlaceAsync(place))"
+                                                  OnDetails="@(() => ShowPlaceDetailsAsync(place))" />
+                                }
+                            </MudStack>
+                        </div>
+                    </div>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@AppLabels.MapTabTrips">
+                    <div class="map-tab-layout">
+                        <div class="map-tab-toolbar">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add"
+                                       OnClick="StartNewTrip">@AppLabels.MapNewTrip</MudButton>
+                        </div>
+                        <div class="map-trips-list-scroll">
+                            <MudStack Spacing="2">
+                                @if (_tripDraft is not null)
+                                {
+                                    <MapTripDraftEditor Draft="_tripDraft"
+                                                        AvailablePlaces="GetDraftAvailablePlaces()"
+                                                        AddStopPlaceId="_addStopPlaceId"
+                                                        RouteLoading="_routeLoading"
+                                                        RouteMessage="_routeMessage"
+                                                        ResolveStopName="ResolveStopName"
+                                                        OnAddStopSelected="OnAddStopSelectedAsync"
+                                                        OnRemoveStop="RemoveDraftStopAsync"
+                                                        OnMoveStop="MoveDraftStopTupleAsync"
+                                                        OnSave="SaveTripDraftAsync"
+                                                        OnCancel="CancelTripDraft" />
+                                }
+
+                                @if (_activeTrip is not null && _tripDraft is null)
+                                {
+                                    <MapTripDetailPanel Trip="_activeTrip"
+                                                        TripIndex="@GetActiveTripIndex()"
+                                                        TotalTrips="@_trips.Count"
+                                                        ResolveStopName="ResolveStopName"
+                                                        ResolveStageName="ResolveStageName"
+                                                        OnPrevious="ShowPreviousTripAsync"
+                                                        OnNext="ShowNextTripAsync"
+                                                        OnClearRoute="ClearActiveRouteAsync"
+                                                        OnEdit="EditActiveTripAsync"
+                                                        OnDelete="DeleteActiveTripAsync"
+                                                        OnStopClicked="FocusTripStopAsync"
+                                                        OnStageClicked="FocusTripStageAsync" />
+                                }
+
+                                @if (_trips.Count == 0 && _tripDraft is null)
+                                {
+                                    <MudAlert Severity="Severity.Info">@AppLabels.MapNoTrips</MudAlert>
+                                }
+
+                                @foreach (var trip in _trips)
+                                {
+                                    var tripCardClass = $"map-trip-card{(_activeTripId == trip.Id ? " active" : "")}";
+                                    <MudCard Class="@tripCardClass" Elevation="@(_activeTripId == trip.Id ? 4 : 1)">
+                                        <MudCardContent Class="pa-3">
+                                            <MudStack Spacing="1">
+                                                <MudButton Variant="Variant.Text"
+                                                           Color="@(_activeTripId == trip.Id ? Color.Primary : Color.Inherit)"
+                                                           Class="map-place-name-btn"
+                                                           OnClick="@(() => ShowTripAsync(trip))">
+                                                    @trip.Name
+                                                </MudButton>
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                    @string.Format(AppLabels.MapTripStats, trip.Details.TotalKm, trip.Details.DriveMinutes)
+                                                    @if (trip.IsCustom)
+                                                    {
+                                                        <span>@AppLabels.MapTripCustomBadge</span>
+                                                    }
+                                                </MudText>
+                                            </MudStack>
+                                        </MudCardContent>
+                                    </MudCard>
+                                }
+                            </MudStack>
+                        </div>
+                    </div>
+                </MudTabPanel>
+            </MudTabs>
+        </div>
+
+        <MapLeafletView @ref="_mapView" CenterLat="@_mapCenterLat" CenterLon="@_mapCenterLon"
+                        MarkerClicked="OnMarkerClickedAsync"
+                        MarkerDetailsClicked="OnMarkerDetailsClickedAsync"
+                        MapClicked="OnMapClickedAsync" />
+    </div>
+</div>

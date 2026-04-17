@@ -1,0 +1,54 @@
+@using MauiMudBlazor.Features.Todos.Models
+<MudStack Row="true" Wrap="Wrap.NoWrap" Spacing="2" AlignItems="AlignItems.Center" Class="mb-3 dev-wm-host">
+    <DevWatermark Name="SortFilter" />
+    @if (ShowManualOrder)
+    {
+        <MudChip T="string"
+                 Color="@GetChipColor(TodoSortField.ManualOrder)"
+                 Variant="@GetChipVariant(TodoSortField.ManualOrder)"
+                 Size="Size.Small"
+                 OnClick="() => HandleChipClick(TodoSortField.ManualOrder)">
+            @TodoSortField.ManualOrder.ToLabel()
+            @if (SortField == TodoSortField.ManualOrder)
+            {
+                <MudIcon Icon="@SortDirectionIcon" Size="Size.Small" Class="ms-1"/>
+            }
+        </MudChip>
+    }
+    @if (ShowCreatedAtSort)
+    {
+        <MudChip T="string"
+                 Color="@GetChipColor(TodoSortField.CreatedAt)"
+                 Variant="@GetChipVariant(TodoSortField.CreatedAt)"
+                 Size="Size.Small"
+                 OnClick="() => HandleChipClick(TodoSortField.CreatedAt)">
+            @TodoSortField.CreatedAt.ToLabel()
+            @if (SortField == TodoSortField.CreatedAt)
+            {
+                <MudIcon Icon="@SortDirectionIcon" Size="Size.Small" Class="ms-1"/>
+            }
+        </MudChip>
+    }
+    <MudChip T="string"
+             Color="@GetChipColor(TodoSortField.Priority)"
+             Variant="@GetChipVariant(TodoSortField.Priority)"
+             Size="Size.Small"
+             OnClick="() => HandleChipClick(TodoSortField.Priority)">
+        @TodoSortField.Priority.ToLabel()
+        @if (SortField == TodoSortField.Priority)
+        {
+            <MudIcon Icon="@SortDirectionIcon" Size="Size.Small" Class="ms-1"/>
+        }
+    </MudChip>
+    <MudChip T="string"
+             Color="@GetChipColor(TodoSortField.Deadline)"
+             Variant="@GetChipVariant(TodoSortField.Deadline)"
+             Size="Size.Small"
+             OnClick="() => HandleChipClick(TodoSortField.Deadline)">
+        @TodoSortField.Deadline.ToLabel()
+        @if (SortField == TodoSortField.Deadline)
+        {
+            <MudIcon Icon="@SortDirectionIcon" Size="Size.Small" Class="ms-1"/>
+        }
+    </MudChip>
+</MudStack>

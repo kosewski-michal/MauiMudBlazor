@@ -1,0 +1,72 @@
+@namespace MauiMudBlazor.Features.Map.Components
+@using MauiMudBlazor.Features.Map.Helpers
+@using MauiMudBlazor.Shared.Common
+@using MauiMudBlazor.Shared.Services
+@using MudBlazor
+
+<MudStack Spacing="2" Class="dev-wm-host">
+    <DevWatermark Name="MapPlaceFilterTags" />
+    <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.MapFilterTypes</MudText>
+    <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
+        @foreach (var tag in MapFilterTagHelper.GetMainTags())
+        {
+            var selected = IsSelected(tag.Id);
+            <MudChip T="bool"
+                     Size="Size.Small"
+                     Variant="@(selected ? Variant.Filled : Variant.Outlined)"
+                     Style="@(selected ? TagColors.GetChipStyle(tag.Label) : $"border-color: {TagColors.GetHexForTag(tag.Label)}; color: {TagColors.GetHexForTag(tag.Label)};")"
+                     data-testid="map-filter-chip"
+                     OnClick="@(() => ToggleAsync(tag.Id))">
+                @if (!string.IsNullOrEmpty(TagColors.GetIcon(tag.Label)))
+                {
+                    <MudIcon Icon="@TagColors.GetIcon(tag.Label)" Size="Size.Small" Class="mr-1" />
+                }
+                @tag.Label
+            </MudChip>
+        }
+    </MudStack>
+
+    <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.MapFilterOptionalTags</MudText>
+    <MudStack Row="true" Spacing="1" Wrap="Wrap.Wrap">
+        @foreach (var tag in MapFilterTagHelper.GetOptionalTags())
+        {
+            var selected = IsSelected(tag.Id);
+            <MudChip T="bool"
+                     Size="Size.Small"
+                     Color="@(tag.MudColor ?? Color.Default)"
+                     Variant="@(selected ? Variant.Filled : Variant.Outlined)"
+                     data-testid="map-filter-chip"
+                     OnClick="@(() => ToggleAsync(tag.Id))">
+                @tag.Label
+            </MudChip>
+        }
+    </MudStack>
+
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@AppLabels.MapFilterExclusionHint</MudText>
+        @if (!MapFilterTagHelper.IsDefaultSelection(SelectedTags))
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="ResetAllAsync">@AppLabels.MapFilterResetAll</MudButton>
+        }
+    </MudStack>
+</MudStack>
+
+@code {
+    [Parameter] public List<string> SelectedTags { get; set; } = [];
+
+    [Parameter] public EventCallback<List<string>> SelectedTagsChanged { get; set; }
+
+    [Inject] private ITagColorService TagColors { get; set; } = null!;
+
+    private bool IsSelected(string tagId) =>
+        SelectedTags.Contains(tagId, StringComparer.Ordinal);
+
+    private async Task ToggleAsync(string tagId)
+    {
+        var updated = MapFilterTagHelper.ToggleTag(SelectedTags, tagId);
+        await SelectedTagsChanged.InvokeAsync(updated);
+    }
+
+    private Task ResetAllAsync() =>
+        SelectedTagsChanged.InvokeAsync(MapFilterTagHelper.GetDefaultSelectedTags());
+}
